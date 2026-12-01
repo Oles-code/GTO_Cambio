@@ -97,11 +97,11 @@ face-down cards).
 '''
 
 
-def export_weights(path: str) -> dict:
+def export_weights(path: str, psro_run: str = "psro_main") -> dict:
     from play_ui.agent import save_weights
-    from rl.exploitability import PSRO_STATE
+    from rl.common import RESULTS
     from rl.train import load_model
-    st = json.load(open(PSRO_STATE))
+    st = json.load(open(os.path.join(RESULTS, "psro", psro_run, "state.json")))
     sigma = np.array(st["final"]["sigma"])
     members, names, weights = [], [], []
     for m, w in zip(st["members"], sigma):
@@ -110,13 +110,16 @@ def export_weights(path: str) -> dict:
         sd = load_model(m["path"]).policy.mlp_extractor.policy_net.state_dict()
         members.append({k: v.detach().cpu().numpy() for k, v in sd.items()})
         names.append(m["name"]); weights.append(float(w))
-    desc = "final PSRO mixture (results/psro/psro_main)"
+    desc = f"final PSRO mixture (results/psro/{psro_run})"
     save_weights(path, members, names, weights, desc)
     return dict(names=names, weights=weights, description=desc)
 
 
-def build(out_dir: str = DIST) -> str:
+def build(out_dir: str = DIST, psro_run: str = "psro_main") -> str:
     folder = os.path.join(out_dir, NAME)
+    saved_log = None
+    if os.path.exists(os.path.join(folder, "games.jsonl")):     # keep recorded games
+        saved_log = open(os.path.join(folder, "games.jsonl"), "rb").read()
     if os.path.exists(folder):
         shutil.rmtree(folder)
     os.makedirs(os.path.join(folder, "cambio")); os.makedirs(os.path.join(folder, "play_ui"))
@@ -127,8 +130,10 @@ def build(out_dir: str = DIST) -> str:
         '"""Heads-up Cambio engine (pure-Python copy, no dependencies)."""\n')
     for f in ("__init__.py", "agent.py", "ui.py"):
         shutil.copy(os.path.join(ROOT, "play_ui", f), os.path.join(folder, "play_ui", f))
-    meta = export_weights(os.path.join(folder, "agent.weights"))
+    meta = export_weights(os.path.join(folder, "agent.weights"), psro_run)
     open(os.path.join(folder, "play.py"), "w").write(PLAY_PY)
+    if saved_log is not None:
+        open(os.path.join(folder, "games.jsonl"), "wb").write(saved_log)
     open(os.path.join(folder, "README.txt"), "w").write(README.format(n=len(meta["names"])))
     cmd = os.path.join(folder, "play.command")
     open(cmd, "w").write('#!/bin/bash\ncd "$(dirname "$0")"\npython3 play.py "$@"\n'
@@ -144,4 +149,8 @@ def build(out_dir: str = DIST) -> str:
 
 
 if __name__ == "__main__":
-    build()
+    import argparse
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--psro-run", default="psro_main",
+                    help="which results/psro/<run> final mixture to ship (e.g. psro_hist)")
+    build(psro_run=ap.parse_args().psro_run)

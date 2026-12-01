@@ -25,17 +25,22 @@ def load_opponent(name: str, seed: int):
     from rl.common import MODELS
     from rl.fast_policy import fast_policy
     from rl.train import load_model
-    if name == "selfplay":
-        return (fast_policy(load_model(os.path.join(MODELS, "selfplay", "sp_main", "final.zip")),
-                            seed=seed), "the self-play agent")
+    if name in ("selfplay", "selfplay_hist"):
+        run = "sp_main" if name == "selfplay" else "sp_hist"
+        pol = fast_policy(load_model(os.path.join(MODELS, "selfplay", run, "final.zip")), seed=seed)
+        pol.description = f"selfplay/{run}"
+        return pol, "the self-play agent"
     from rl.exploitability import final_psro_mixture
-    return final_psro_mixture(seed=seed), "the PSRO agent"
+    run = "psro_main" if name == "psro" else "psro_hist"
+    mix = final_psro_mixture(seed=seed, run=run)
+    mix.description = f"psro/{run}"
+    return mix, "the PSRO agent"
 
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__,
                                  formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("--opponent", choices=["psro", "selfplay", "heuristic"], default="psro")
+    ap.add_argument("--opponent", choices=["psro", "selfplay", "heuristic", "psro_hist", "selfplay_hist"], default="psro")
     ap.add_argument("--seat", type=int, choices=[0, 1], default=None)
     ap.add_argument("--seed", type=int, default=None)
     ap.add_argument("--delay", type=float, default=0.9, help="pause after agent moves (s)")

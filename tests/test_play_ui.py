@@ -76,3 +76,34 @@ def test_packaged_agent_matches_trained_models():
         obs, _, d, _, _ = env.step(h(env.game, env.seat))
         if d:
             obs, _ = env.reset()
+
+
+def test_packaged_agent_hist_model_matches(tmp_path):
+    """A history-aware network exported to the pure-Python agent gives the same
+    probabilities as the numpy actor on encode_hist observations."""
+    torch = pytest.importorskip("torch")
+    from cambio.env import CambioEnv
+    from play_ui.agent import Agent, save_weights
+    from rl.common import make_vec_env
+    from rl.fast_policy import fast_policy
+    from rl.train import PPOConfig, build_model
+    venv = make_vec_env(2, seed=0, subproc=False, opponent=HeuristicPolicy(), hist=True)
+    m = build_model(PPOConfig(policy="equiv", n_steps=64, batch_size=64, n_envs=2,
+                              d_slot=16, d_ctx=32, hist=True), venv, seed=0)
+    with torch.no_grad():
+        for p in m.policy.parameters():
+            p.add_(0.2 * torch.randn_like(p))
+    sd = m.policy.mlp_extractor.policy_net.state_dict()
+    path = str(tmp_path / "a.weights")
+    save_weights(path, [{k: v.numpy() for k, v in sd.items()}], ["H"], [1.0])
+    agent, ref = Agent(path, seed=0), fast_policy(m)
+    assert agent.nets[0].hist and ref.hist
+    env, h = CambioEnv(opponent=HeuristicPolicy(), hist=True), HeuristicPolicy()
+    obs, _ = env.reset(seed=0)
+    for _ in range(300):
+        g, p = env.game, env.seat
+        assert np.allclose(agent.nets[0].probs(g, p), ref.probs(obs, env.action_masks()),
+                           atol=1e-5)
+        obs, _, d, _, _ = env.step(h(g, p))
+        if d:
+            obs, _ = env.reset()

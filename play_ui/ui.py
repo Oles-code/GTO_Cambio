@@ -276,12 +276,12 @@ def menu_text(g: CambioGame) -> tuple[str, dict]:
 
 
 def game_record(g: CambioGame, human: int, seed: int, actions: list, agent_name: str,
-                member: Optional[str]) -> dict:
+                member: Optional[str], agent_desc: Optional[str] = None) -> dict:
     """One finished game as a JSON-able dict. (seed, actions) replay it exactly:
     CambioGame(); reset(seed=seed, first_player=0); then step(a) for each [actor, a]."""
     a = 1 - human
     return dict(time=time.strftime("%Y-%m-%d %H:%M:%S"), seed=seed, human_seat=human,
-                agent=agent_name, agent_member=member,
+                agent=agent_name, agent_desc=agent_desc, agent_member=member,
                 result=int(g.returns()[human]),            # +1 human win, -1 loss, 0 draw
                 human_score=g.score(human), agent_score=g.score(a),
                 human_cards=len(g.hands[human]), agent_cards=len(g.hands[a]),
@@ -367,7 +367,8 @@ def play_game(opponent, human: int, seed: int, score: list[int], game_no: int,
     scr.draw(g, frozenset(), reveal=True)
     if record is not None:
         record.append(game_record(g, human, seed, actions, agent_name,
-                                  getattr(opponent, "current_name", None)))
+                                  getattr(opponent, "current_name", None),
+                                  getattr(opponent, "description", None) or repr(opponent)[:120]))
     return int(r)
 
 

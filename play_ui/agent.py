@@ -74,10 +74,17 @@ def _linear(x, W, b, relu=True):
     return [sum(map(mul, x, row)) + bi for row, bi in zip(W, b)]
 
 
+SLOT_IN = 3 + N_TYPES + 3      # rl/equivariant.py SLOT_IN
+HIST_DIM = 8                   # cambio/obs.py HIST_DIM (per-slot public move history)
+NO_KEEP = -100                 # cambio/engine.py NO_KEEP
+
+
 class EquivNet:
     def __init__(self, P: dict):
         self.P = P
         self.d = len(P["phi.2.bias"])
+        # history-aware networks (trained with --hist true) have a wider slot input
+        self.hist = len(P["phi.0.weight"][0]) == SLOT_IN + HIST_DIM
         for k in ("psi_own", "psi_opp"):        # split first layer into slot / context parts
             W = P[f"{k}.0.0.weight"]
             P[f"{k}.Ws"] = [row[:self.d] for row in W]
@@ -106,6 +113,8 @@ class EquivNet:
                 f[18] = 1.0 if pend == slot else 0.0
                 f[19] = TYPE_VALUE[t] / 10.0 if kn else mu / 10.0
                 f[20] = float(side)
+                if self.hist:
+                    f += self._hist(g, p, c)
                 h = _linear(f, P["phi.0.weight"], P["phi.0.bias"])
                 emb[side].append(_linear(h, P["phi.2.weight"], P["phi.2.bias"]))
                 idx[side].append(slot)
@@ -144,6 +153,22 @@ class EquivNet:
                 hh = [max(0.0, sum(map(mul, e, row)) + cb) for row, cb in zip(P[f"{key}.Ws"], cpart)]
                 out[base + slot] = sum(map(mul, hh, w2)) + b2
         return out
+
+    @staticmethod
+    def _hist(g, p: int, c: int) -> list[float]:
+        """cambio/obs.py encode_hist features of card c, seen by p."""
+        h = [0.0] * HIST_DIM
+        t, s = g.taken_by[c], g.sent_by[c]
+        if t >= 0:
+            h[0 if t == p else 1] = 1.0
+        if s >= 0:
+            h[2 if s == p else 3] = 1.0
+        if g.kept_over[c] != NO_KEEP:
+            h[4] = 1.0
+            h[5] = g.kept_over[c] / 10.0
+            h[6] = float(g.kept_over_seen[c])
+        h[7] = min((g.turn - g.moved_turn[c]) / 20.0, 1.0)
+        return h
 
     def probs(self, g, p: int) -> list[float]:
         mask = g.legal_mask()

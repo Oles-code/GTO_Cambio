@@ -91,7 +91,9 @@ def main(argv=None):
     print("Human results (payoff > 0 means you beat the agent; |z| > 2 is significant):")
     print(line("all", stats(res)))
     groups = [("seat", lambda g: "you first" if g["human_seat"] == 0 else "you second"),
-              ("agent", lambda g: f"{g['agent']} / {g.get('agent_member') or '-'}"),
+              ("agent", lambda g: g.get("agent_desc") or g["agent"]),
+              ("agent network", lambda g: f"{g.get('agent_desc') or g['agent']} / "
+                                          f"{g.get('agent_member') or '-'}"),
               ("caller", lambda g: f"Cambio by {g['caller'] or 'nobody (deck out)'}")]
     for name, key in groups:
         by = defaultdict(list)
