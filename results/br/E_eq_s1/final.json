@@ -1,0 +1,63 @@
+{
+  "run": "E_eq_s1",
+  "steps": 4000000,
+  "train_seconds": 849.7,
+  "steps_per_s": 4707,
+  "model": "/Users/oleschaban/Documents/python-code/GTO_Cambio/models/br/E_eq_s1.zip",
+  "final": {
+    "heuristic_sto": {
+      "mean": 0.2866,
+      "se": 0.008986002317356115,
+      "w": 6433,
+      "d": 0,
+      "l": 3567,
+      "n": 10000
+    },
+    "heuristic_det": {
+      "mean": 0.2968,
+      "se": 0.008903808598656662,
+      "w": 6484,
+      "d": 0,
+      "l": 3516,
+      "n": 10000
+    },
+    "random_sto": {
+      "mean": 0.315,
+      "se": 0.008770996869068843,
+      "w": 6575,
+      "d": 0,
+      "l": 3425,
+      "n": 10000
+    },
+    "random_det": {
+      "mean": 0.336,
+      "se": 0.008694591375322752,
+      "w": 6680,
+      "d": 0,
+      "l": 3320,
+      "n": 10000
+    }
+  },
+  "ppo": {
+    "lr": 0.0003,
+    "n_steps": 256,
+    "batch_size": 1024,
+    "n_epochs": 4,
+    "gamma": 1.0,
+    "gae_lambda": 0.95,
+    "clip_range": 0.2,
+    "ent_coef": 0.01,
+    "vf_coef": 0.5,
+    "max_grad_norm": 0.5,
+    "net_arch": "256,256",
+    "vf_arch": "",
+    "activation": "tanh",
+    "n_envs": 16,
+    "lr_schedule": "constant",
+    "vf_lr_mult": 1.0,
+    "policy": "equiv",
+    "d_slot": 64,
+    "d_ctx": 128
+  },
+  "seed": 1
+}

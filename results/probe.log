@@ -1,0 +1,229 @@
+recording sigma vs sigma ...
+recording heuristic vs heuristic ...
+{
+ "sigma": {
+  "BR3": 0.3999999999999997,
+  "BR4": 0.14374999999999952,
+  "BR5": 0.4562500000000009
+ },
+ "games": 20000,
+ "reference": "HeuristicPolicy(call_threshold=8, call_margin=3, replace_unknown_below=6, use_abilities=True)",
+ "call": {
+  "sigma_call_rate_per_turn_start": 0.15154015504623802,
+  "heuristic_on_same_states": 0.06157956076223342,
+  "mean_turns_sigma": 7.6069,
+  "mean_turns_heur": 12.3916,
+  "frac_games_called_sigma": 1.0,
+  "frac_games_called_heur": 1.0
+ },
+ "calls_sigma": {
+  "n": 20000,
+  "est_own_mean": 11.70151182601844,
+  "true_own_mean": 11.6019,
+  "lead_mean": 12.627785941543525,
+  "frac_est_own_gt_8": 0.71565,
+  "frac_est_own_gt_12": 0.5156,
+  "frac_lead_lt_3": 0.04115,
+  "frac_lead_le_0": 0.02205,
+  "frac_true_behind": 0.16665,
+  "win_rate": 0.7127,
+  "call_turn_mean": 5.6069
+ },
+ "calls_heuristic": {
+  "n": 20000,
+  "est_own_mean": 5.787952418426879,
+  "true_own_mean": 5.7943,
+  "lead_mean": 16.137610789510035,
+  "frac_est_own_gt_8": 0.0,
+  "frac_est_own_gt_12": 0.0,
+  "frac_lead_lt_3": 0.0,
+  "frac_lead_le_0": 0.0,
+  "frac_true_behind": 0.1198,
+  "win_rate": 0.80295,
+  "call_turn_mean": 10.3916
+ },
+ "weak_calls_sigma": {
+  "n": 441,
+  "frac": 0.02205,
+  "win_rate": 0.3378684807256236,
+  "est_own_mean": 19.607084118226485,
+  "turn_mean": 7.809523809523809
+ },
+ "replace": {
+  "bK": {
+   "sigma": 0.9996740546540157,
+   "heur": 1.0,
+   "sigma_unknown": 0.6426030918035642,
+   "heur_unknown": 0.2596815411834087
+  },
+  "Jk": {
+   "sigma": 0.9990934978680638,
+   "heur": 0.999605367008682,
+   "sigma_unknown": 0.6767803836132678,
+   "heur_unknown": 0.27624309392265195
+  },
+  "A": {
+   "sigma": 0.9979723760591322,
+   "heur": 0.997920997920998,
+   "sigma_unknown": 0.690428634844003,
+   "heur_unknown": 0.26353826353826354
+  },
+  "2": {
+   "sigma": 0.9841578211716472,
+   "heur": 0.9961599054745963,
+   "sigma_unknown": 0.7012056219993964,
+   "heur_unknown": 0.26132335565183146
+  },
+  "3": {
+   "sigma": 0.9807669412804101,
+   "heur": 0.9881073388900183,
+   "sigma_unknown": 0.6828850295217105,
+   "heur_unknown": 0.2642813579995934
+  },
+  "4": {
+   "sigma": 0.8841207641517257,
+   "heur": 0.9804224626481195,
+   "sigma_unknown": 0.6761913738944353,
+   "heur_unknown": 0.25615662029881503
+  },
+  "5": {
+   "sigma": 0.9275471974493013,
+   "heur": 0.963547106747441,
+   "sigma_unknown": 0.6974949261529972,
+   "heur_unknown": 0.24932107791936495
+  },
+  "6": {
+   "sigma": 0.32001216525274,
+   "heur": 0.6915130646141381,
+   "sigma_unknown": 0.20447328608349385,
+   "heur_unknown": 0.0
+  },
+  "7": {
+   "sigma": 0.20814853365671881,
+   "heur": 0.6025851456709068,
+   "sigma_unknown": 0.1307899968733218,
+   "heur_unknown": 0.0
+  },
+  "8": {
+   "sigma": 0.5734742645370928,
+   "heur": 0.49901869641565955,
+   "sigma_unknown": 0.4438437137476138,
+   "heur_unknown": 0.0
+  },
+  "9": {
+   "sigma": 0.3302788724713115,
+   "heur": 0.3875090178295373,
+   "sigma_unknown": 0.24152391246555321,
+   "heur_unknown": 0.0
+  },
+  "10": {
+   "sigma": 0.030781336826142036,
+   "heur": 0.30231836058787,
+   "sigma_unknown": 0.020930511333344278,
+   "heur_unknown": 0.0
+  },
+  "J": {
+   "sigma": 0.06293790166061941,
+   "heur": 0.18980522171570657,
+   "sigma_unknown": 0.044810269789264535,
+   "heur_unknown": 0.0
+  },
+  "Q": {
+   "sigma": 0.023863613549177543,
+   "heur": 0.07808882340559886,
+   "sigma_unknown": 0.01408190013687576,
+   "heur_unknown": 0.0
+  },
+  "rK": {
+   "sigma": 0.5474176227931772,
+   "heur": 0.0,
+   "sigma_unknown": 0.46073512406922484,
+   "heur_unknown": 0.0
+  }
+ },
+ "abilities": {
+  "peek own (6/7)": {
+   "n": 14433,
+   "sigma": 0.8454024091540301,
+   "heur_same_states": 0.7877780087299937
+  },
+  "peek opp (8/9)": {
+   "n": 8860,
+   "sigma": 0.9942803972839511,
+   "heur_same_states": 0.991196388261851
+  },
+  "swap hands (10)": {
+   "n": 7955,
+   "sigma": 0.5538836069045759,
+   "heur_same_states": 0.4235072281583909
+  },
+  "Jack swap": {
+   "n": 7778,
+   "sigma": 0.9458091311841744,
+   "heur_same_states": 0.7359218308048341
+  },
+  "Queen look": {
+   "n": 7898,
+   "sigma": 0.9939788735825034,
+   "heur_same_states": 1.0
+  },
+  "Queen swap": {
+   "n": 7854,
+   "sigma": 0.6512592138555292,
+   "heur_same_states": 0.7654698242933538
+  },
+  "discard drawn 6": {
+   "n": 8388,
+   "sigma": 0.731442472951251,
+   "heur_same_states": 0.2994754411063424
+  },
+  "discard drawn 7": {
+   "n": 8259,
+   "sigma": 0.824926987712759,
+   "heur_same_states": 0.39072526940307545
+  },
+  "discard drawn 8": {
+   "n": 8168,
+   "sigma": 0.4113674672766788,
+   "heur_same_states": 0.4951028403525955
+  },
+  "discard drawn 9": {
+   "n": 8225,
+   "sigma": 0.6738412610355291,
+   "heur_same_states": 0.6047416413373861
+  },
+  "discard drawn 10": {
+   "n": 8158,
+   "sigma": 0.9762623495379782,
+   "heur_same_states": 0.6953910272125521
+  },
+  "discard drawn J": {
+   "n": 8200,
+   "sigma": 0.9478106704433957,
+   "heur_same_states": 0.8092682926829269
+  },
+  "discard drawn Q": {
+   "n": 8010,
+   "sigma": 0.9866776643898055,
+   "heur_same_states": 0.9233458177278402
+  }
+ },
+ "abilities_used_per_game": {
+  "sigma": {
+   "peek own (6/7)": 0.6101,
+   "peek opp (8/9)": 0.44005,
+   "swap hands (10)": 0.2196,
+   "Jack swap": 0.3676,
+   "Queen look": 0.3927,
+   "Queen swap": 0.256
+  },
+  "heuristic": {
+   "peek own (6/7)": 1.08165,
+   "peek opp (8/9)": 1.2683,
+   "swap hands (10)": 0.14485,
+   "Jack swap": 0.3551,
+   "Queen look": 0.7361,
+   "Queen swap": 0.6076
+  }
+ }
+}

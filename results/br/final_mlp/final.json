@@ -1,0 +1,63 @@
+{
+  "run": "final_mlp",
+  "steps": 16000000,
+  "train_seconds": 850.8,
+  "steps_per_s": 18806,
+  "model": "/Users/oleschaban/Documents/python-code/GTO_Cambio/models/br/final_mlp.zip",
+  "final": {
+    "heuristic_sto": {
+      "mean": 0.2612,
+      "se": 0.009198469131701937,
+      "w": 6306,
+      "d": 0,
+      "l": 3694,
+      "n": 10000
+    },
+    "heuristic_det": {
+      "mean": 0.2844,
+      "se": 0.00904652949695008,
+      "w": 6422,
+      "d": 0,
+      "l": 3578,
+      "n": 10000
+    },
+    "random_sto": {
+      "mean": 0.3104,
+      "se": 0.008645537407438167,
+      "w": 6552,
+      "d": 0,
+      "l": 3448,
+      "n": 10000
+    },
+    "random_det": {
+      "mean": 0.3118,
+      "se": 0.008660898003720293,
+      "w": 6559,
+      "d": 0,
+      "l": 3441,
+      "n": 10000
+    }
+  },
+  "ppo": {
+    "lr": 0.0003,
+    "n_steps": 256,
+    "batch_size": 1024,
+    "n_epochs": 4,
+    "gamma": 1.0,
+    "gae_lambda": 0.95,
+    "clip_range": 0.2,
+    "ent_coef": 0.01,
+    "vf_coef": 0.5,
+    "max_grad_norm": 0.5,
+    "net_arch": "256,256",
+    "vf_arch": "",
+    "activation": "tanh",
+    "n_envs": 16,
+    "lr_schedule": "constant",
+    "vf_lr_mult": 1.0,
+    "policy": "mlp",
+    "d_slot": 64,
+    "d_ctx": 128
+  },
+  "seed": 0
+}

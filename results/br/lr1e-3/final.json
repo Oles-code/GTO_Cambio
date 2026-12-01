@@ -1,0 +1,58 @@
+{
+  "run": "lr1e-3",
+  "steps": 4000000,
+  "train_seconds": 1082.9,
+  "steps_per_s": 3694,
+  "model": "/Users/oleschaban/Documents/python-code/GTO_Cambio/models/br/lr1e-3.zip",
+  "final": {
+    "heuristic_sto": {
+      "mean": -0.044,
+      "se": 0.009399493076438685,
+      "w": 4780,
+      "d": 0,
+      "l": 5220,
+      "n": 10000
+    },
+    "heuristic_det": {
+      "mean": -0.0204,
+      "se": 0.009415651804297988,
+      "w": 4898,
+      "d": 0,
+      "l": 5102,
+      "n": 10000
+    },
+    "random_sto": {
+      "mean": 0.2214,
+      "se": 0.00846703880640864,
+      "w": 6107,
+      "d": 0,
+      "l": 3893,
+      "n": 10000
+    },
+    "random_det": {
+      "mean": 0.2236,
+      "se": 0.00850970569515795,
+      "w": 6118,
+      "d": 0,
+      "l": 3882,
+      "n": 10000
+    }
+  },
+  "ppo": {
+    "lr": 0.001,
+    "n_steps": 256,
+    "batch_size": 256,
+    "n_epochs": 10,
+    "gamma": 1.0,
+    "gae_lambda": 0.95,
+    "clip_range": 0.2,
+    "ent_coef": 0.01,
+    "vf_coef": 0.5,
+    "max_grad_norm": 0.5,
+    "net_arch": "256,256",
+    "activation": "tanh",
+    "n_envs": 16,
+    "lr_schedule": "constant"
+  },
+  "seed": 0
+}

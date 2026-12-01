@@ -1,0 +1,61 @@
+
+=== iter 1: population 12, LP value -0.0000, matrix 25s
+sigma: {'H8-3-6': 1.0}
+sigma vs benchmarks: {'H8-3-5': '+0.010±0.011', 'H5-0-4': '+0.041±0.017', 'H11-3-6': '+0.034±0.015', 'H5-3-6': '+0.000±0.014', 'H11-0-4': '+0.090±0.017', 'H8-3-5-noab': '+0.355±0.018', 'stage1': '-0.290±0.020', 'random': '+0.474±0.017', 'selfplay': '-0.202±0.021'}
+[        0 steps      0s] sigma_sto=+0.271 EV=nan
+[1,000,000 steps    122s] sigma_sto=+0.270 EV=0.237
+[2,000,000 steps    243s] sigma_sto=+0.309 EV=0.251
+[3,000,000 steps    364s] sigma_sto=+0.299 EV=0.248
+[4,000,000 steps    485s] sigma_sto=+0.304 EV=0.243
+[4,001,792 steps    486s] sigma_sto=+0.308 EV=nan
+iter 1: BR gain vs sigma +0.292 ± 0.010 (det +0.306 ± 0.010), via M +0.316; BR 8.1 min
+
+=== iter 2: population 13, LP value -0.0000, matrix 0s
+sigma: {'BR1': 1.0}
+sigma vs benchmarks: {'H8-3-5': '+0.288±0.020', 'H5-0-4': '+0.350±0.020', 'H11-3-6': '+0.287±0.020', 'H5-3-6': '+0.334±0.020', 'H11-0-4': '+0.277±0.020', 'H8-3-5-noab': '+0.535±0.019', 'stage1': '+0.037±0.020', 'random': '+0.402±0.018', 'selfplay': '-0.037±0.020'}
+[        0 steps      0s] sigma_sto=+0.065 EV=nan
+[1,000,000 steps    145s] sigma_sto=+0.116 EV=0.191
+[2,000,000 steps    290s] sigma_sto=+0.102 EV=0.192
+[3,000,000 steps    435s] sigma_sto=+0.142 EV=0.191
+[4,000,000 steps    581s] sigma_sto=+0.106 EV=0.194
+[4,001,792 steps    582s] sigma_sto=+0.167 EV=nan
+iter 2: BR gain vs sigma +0.118 ± 0.010 (det +0.137 ± 0.010), via M +0.128; BR 9.8 min
+
+=== iter 3: population 14, LP value -0.0000, matrix 0s
+sigma: {'BR2': 1.0}
+sigma vs benchmarks: {'H8-3-5': '+0.154±0.021', 'H5-0-4': '+0.249±0.021', 'H11-3-6': '+0.110±0.020', 'H5-3-6': '+0.198±0.021', 'H11-0-4': '+0.144±0.021', 'H8-3-5-noab': '+0.352±0.020', 'stage1': '+0.213±0.021', 'random': '+0.391±0.018', 'selfplay': '-0.015±0.020'}
+[        0 steps      0s] sigma_sto=+0.007 EV=nan
+[1,000,000 steps    142s] sigma_sto=+0.046 EV=0.185
+[2,000,000 steps    286s] sigma_sto=+0.084 EV=0.179
+[3,000,000 steps    432s] sigma_sto=+0.078 EV=0.174
+[4,000,000 steps    582s] sigma_sto=+0.085 EV=0.177
+[4,001,792 steps    583s] sigma_sto=+0.080 EV=nan
+iter 3: BR gain vs sigma +0.051 ± 0.010 (det +0.067 ± 0.010), via M +0.044; BR 9.8 min
+
+=== iter 4: population 15, LP value -0.0000, matrix 0s
+sigma: {'BR3': 1.0}
+sigma vs benchmarks: {'H8-3-5': '+0.181±0.021', 'H5-0-4': '+0.224±0.021', 'H11-3-6': '+0.124±0.020', 'H5-3-6': '+0.181±0.021', 'H11-0-4': '+0.156±0.021', 'H8-3-5-noab': '+0.378±0.020', 'stage1': '+0.103±0.021', 'random': '+0.472±0.018', 'selfplay': '+0.024±0.019'}
+[        0 steps      0s] sigma_sto=-0.007 EV=nan
+[1,000,000 steps    147s] sigma_sto=+0.001 EV=0.189
+[2,000,000 steps    291s] sigma_sto=+0.018 EV=0.177
+[3,000,000 steps    435s] sigma_sto=+0.010 EV=0.182
+[4,000,000 steps    579s] sigma_sto=+0.034 EV=0.185
+[4,001,792 steps    580s] sigma_sto=+0.025 EV=nan
+iter 4: BR gain vs sigma +0.049 ± 0.010 (det +0.025 ± 0.010), via M +0.036; BR 9.8 min
+
+=== iter 5: population 16, LP value -0.0000, matrix 0s
+sigma: {'BR4': 1.0}
+sigma vs benchmarks: {'H8-3-5': '+0.192±0.021', 'H5-0-4': '+0.206±0.021', 'H11-3-6': '+0.148±0.021', 'H5-3-6': '+0.193±0.021', 'H11-0-4': '+0.181±0.021', 'H8-3-5-noab': '+0.360±0.021', 'stage1': '+0.050±0.021', 'random': '+0.477±0.017', 'selfplay': '+0.023±0.018'}
+[        0 steps      0s] sigma_sto=-0.006 EV=nan
+[1,000,000 steps    145s] sigma_sto=-0.008 EV=0.183
+[2,000,000 steps    292s] sigma_sto=+0.013 EV=0.178
+[3,000,000 steps    437s] sigma_sto=+0.002 EV=0.176
+[4,000,000 steps    587s] sigma_sto=+0.026 EV=0.175
+[4,001,792 steps    588s] sigma_sto=+0.026 EV=nan
+iter 5: BR gain vs sigma +0.003 ± 0.009 (det +0.014 ± 0.009), via M +0.032; BR 9.9 min
+gain within 2 se of 0: stopping
+
+=== iter 6: population 17, LP value -0.0000, matrix 0s
+sigma: {'BR3': 0.4, 'BR4': 0.144, 'BR5': 0.456}
+sigma vs benchmarks: {'H8-3-5': '+0.186±0.021', 'H5-0-4': '+0.241±0.021', 'H11-3-6': '+0.188±0.021', 'H5-3-6': '+0.209±0.021', 'H11-0-4': '+0.199±0.020', 'H8-3-5-noab': '+0.375±0.021', 'stage1': '+0.106±0.020', 'random': '+0.439±0.018', 'selfplay': '+0.046±0.019'}
+final sigma: {'BR3': 0.4, 'BR4': 0.144, 'BR5': 0.456}

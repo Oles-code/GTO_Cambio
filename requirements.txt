@@ -1,0 +1,7 @@
+numpy
+gymnasium
+scipy
+pytest
+# for reinforcement learning
+sb3-contrib   # pulls in stable-baselines3 and torch
+scikit-learn  # critic regression baselines (rl/critic_baseline.py)

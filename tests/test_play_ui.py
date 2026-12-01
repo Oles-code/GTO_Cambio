@@ -1,0 +1,78 @@
+import itertools
+import json
+import os
+
+import numpy as np
+import pytest
+
+from cambio.policies import HeuristicPolicy
+from play_ui import ui
+
+
+def test_ui_plays_full_games(capsys):
+    # cycle through keys; invalid ones are rejected and the next is tried
+    answers = itertools.cycle(["d", "x", "0", "s", "c", "1", "a0", "y0", "w", "2", "a1"])
+    score = [0, 0, 0]
+    for seed in range(12):
+        for seat in (0, 1):
+            r = ui.play_game(HeuristicPolicy(8, 3, 6), seat, seed, score, 1, delay=0,
+                             input_fn=lambda prompt="": next(answers))
+            assert r in (-1, 0, 1)
+    assert sum(score) == 24
+    assert "Game over" in capsys.readouterr().out
+
+
+def test_game_log_replays(tmp_path, capsys):
+    from rl import human_games
+    answers = itertools.cycle(["d", "x", "0", "s", "c", "1", "a0", "y0", "w", "2", "a1"])
+    path = str(tmp_path / "sub" / "games.jsonl")
+    for seed in range(6):
+        rec = []
+        ui.play_game(HeuristicPolicy(8, 3, 6), seed % 2, 100 + seed, [0, 0, 0], 1, delay=0,
+                     input_fn=lambda prompt="": next(answers), record=rec)
+        ui.append_record(path, rec[0])
+    games = human_games.load([path])
+    assert len(games) == 6
+    for g in games:
+        human_games.replay(g)            # raises on any mismatch
+    human_games.main([path])
+    assert "failed replay" not in capsys.readouterr().out
+
+
+def test_action_keys_unique_and_complete():
+    from cambio.engine import CambioGame
+    from cambio.policies import RandomPolicy
+    g = CambioGame()
+    for seed in range(50):
+        g.reset(seed=seed)
+        pol = RandomPolicy(seed)
+        while not g.is_terminal:
+            keys = ui.action_keys(g)
+            assert sorted(keys.values()) == g.legal_actions()
+            g.step(pol(g, g.to_act))
+
+
+WEIGHTS = os.path.join(os.path.dirname(__file__), "..", "dist", "cambio_vs_agent", "agent.weights")
+
+
+@pytest.mark.skipif(not os.path.exists(WEIGHTS), reason="package not built")
+def test_packaged_agent_matches_trained_models():
+    pytest.importorskip("torch")
+    from cambio.env import CambioEnv
+    from play_ui.agent import Agent
+    from rl.exploitability import PSRO_STATE
+    from rl.fast_policy import fast_policy
+    from rl.train import load_model
+    st = json.load(open(PSRO_STATE))
+    paths = {m["name"]: m["path"] for m in st["members"] if m["kind"] == "nn"}
+    agent = Agent(WEIGHTS, seed=0)
+    ref = [fast_policy(load_model(paths[n])) for n in agent.names]
+    env, h = CambioEnv(opponent=HeuristicPolicy()), HeuristicPolicy()
+    obs, _ = env.reset(seed=0)
+    for _ in range(400):
+        mask = env.action_masks()
+        for net, r in zip(agent.nets, ref):
+            assert np.allclose(net.probs(env.game, env.seat), r.probs(obs, mask), atol=1e-5)
+        obs, _, d, _, _ = env.step(h(env.game, env.seat))
+        if d:
+            obs, _ = env.reset()
