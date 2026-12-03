@@ -5,3 +5,5 @@ runs/
 models/
 *.zip
 dist/
+.venv/
+.DS_Store
