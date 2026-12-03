@@ -1,0 +1,16 @@
+nodes 5,488,301  terminals 3,874,278  infosets 66,348 (P0 40,507, P1 25,841)  action slots 278,822  max depth 16
+built tree in 26.2s
+iter   250    100.7s  value -0.00161  exploitability 4.97e-05
+iter   500    198.0s  value -0.00159  exploitability 1.25e-05
+iter   750    283.7s  value -0.00159  exploitability 5.71e-06
+iter  1000    343.8s  value -0.00159  exploitability 3.28e-06
+iter  1250    391.0s  value -0.00159  exploitability 2.12e-06
+iter  1500    438.2s  value -0.00159  exploitability 1.50e-06
+iter  1750    485.4s  value -0.00158  exploitability 1.09e-06
+iter  2000    533.6s  value -0.00158  exploitability 7.98e-07
+iter  2250    581.3s  value -0.00158  exploitability 6.78e-07
+iter  2500    629.3s  value -0.00158  exploitability 5.50e-07
+iter  2750    676.4s  value -0.00158  exploitability 4.56e-07
+iter  3000    723.7s  value -0.00158  exploitability 3.86e-07
+final: value -0.001585  exploitability 3.862e-07
+wrote /Users/oleschaban/Documents/python-code/GTO_Cambio/2_draw_cambio/results/

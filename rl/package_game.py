@@ -87,7 +87,10 @@ RULES (short)
   (old card is discarded) or discard it. Discarding a drawn special card uses it:
   6/7 peek own card, 8/9 peek agent card, 10 swap hands, J blind swap,
   Q look at an agent card and optionally swap. Cards you have seen are snapped
-  automatically when a card of the same rank is discarded (Kings match Kings).
+  automatically when a card of the same rank is discarded (Kings match Kings),
+  including a card you just peeked at with that discarded card's power. The
+  Cambio caller's cards can't be snapped, and the caller can't snap. Nobody
+  snaps their own black King (-1) or Joker (0); the other player's are fair game.
   Instead of drawing you may call CAMBIO: your hand is frozen, the agent gets one
   last turn, then everything is revealed. Ties: more cards wins, then the caller
   loses. Press h in the game for the full rules.

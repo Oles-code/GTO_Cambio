@@ -16,7 +16,7 @@ import math
 import os
 from collections import defaultdict
 
-from cambio.engine import CambioGame
+from cambio.engine import RULES_VERSION, CambioGame
 from rl.common import RESULTS, ROOT
 
 DEFAULT_LOGS = [os.path.join(RESULTS, "human", "games.jsonl"),
@@ -79,7 +79,10 @@ def main(argv=None):
         print("no games found in", ", ".join(args.paths))
         return
     bad = 0
+    old = sum(g.get("rules", 1) != RULES_VERSION for g in games)
     for g in games:
+        if g.get("rules", 1) != RULES_VERSION:
+            continue                 # played under older rules: cannot be replayed exactly
         try:
             replay(g)
         except Exception as e:       # noqa: BLE001 - report, keep going
@@ -87,7 +90,8 @@ def main(argv=None):
             print(f"replay mismatch ({g['_file']}, seed {g['seed']}): {e}")
     res = [g["result"] for g in games]
     print(f"{len(games)} games from {sorted({g['_file'] for g in games})}"
-          + (f"  ({bad} failed replay)" if bad else ""))
+          + (f"  ({bad} failed replay)" if bad else "")
+          + (f"  ({old} played under older rules, not replayed)" if old else ""))
     print("Human results (payoff > 0 means you beat the agent; |z| > 2 is significant):")
     print(line("all", stats(res)))
     groups = [("seat", lambda g: "you first" if g["human_seat"] == 0 else "you second"),

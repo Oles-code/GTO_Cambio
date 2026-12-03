@@ -36,6 +36,9 @@ After any discard, either player may try to match it: they name a card of the sa
 - **Incorrect match:** the player who tried adds one face-down penalty card from the deck to their hand. Nobody looks at it.
 - **One match per discard.** If both players try, the slower one also takes a penalty card.
 - A matched card does **not** trigger its special ability.
+- **Matching stays open while the discarded card is on top of the pile.** If a discarded special card is not matched straight away, a card that becomes known through its ability (e.g. discard a 7, peek at your own card, find a 7) can still match it once the ability is used. This also applies on the final turn.
+- The Cambio caller's cards can never be matched, and the caller cannot match anything.
+- **A black King (−1) or a Joker (0) is never matched out of its owner's hand**: nobody throws away their own −1 or 0. One known to be in the *opponent's* hand is matched as usual (e.g. a black King by a discarded King, a Joker by a discarded Joker).
 
 **Modelling assumptions for matching:**
 - A player can only match a card they have seen. If they have seen a card that matches, they always match it.
@@ -94,7 +97,7 @@ Choices the rules above leave open:
 
 - Each player initially looks at slots 0 and 1 of their hand.
 - Kings match each other regardless of colour (`kings_match_across_colours=False` to change).
-- After a discard, the snap is resolved first, then the discarder uses the ability of the discarded card.
+- After a discard, the snap is resolved first, then the discarder uses the ability of the discarded card. If nobody matched the card, a second snap check runs once the ability is finished (or skipped), with the discarder winning any race. This lets a card revealed by a 6/7/8/9 peek or a Queen look match the ability card. No chains: once a card has been matched, the matched card on top cannot itself be matched.
 - When a player wins a snap and could match more than one known card, they choose which one (`SNAP_CHOOSE` phase). With a single option it is applied automatically.
 - A matched card goes onto the discard pile but cannot itself be matched (no chains).
 - Hands are capped at 12 cards; a penalty card beyond the cap is skipped.

@@ -65,8 +65,8 @@
     "H11-3-6": "HeuristicPolicy(call_threshold=11, call_margin=3, replace_unknown_below=6, use_abilities=True)"
   },
   "_env": {
-    "time": "2026-12-01 11:28:02",
-    "git": "0d56c01",
+    "time": "2026-12-01 11:41:11",
+    "git": "b5847caa",
     "python": "3.12.13",
     "torch": "2.15.0",
     "sb3": "2.9.2",

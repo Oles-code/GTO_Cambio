@@ -53,8 +53,11 @@ RULES = f"""{BOLD}How to play{RST}
      6/7 peek at your card · 8/9 peek at an agent card · 10 swap whole hands
      J blind-swap one of yours with one of theirs · Q look at an agent card, optionally swap
   {BOLD}Snapping{RST}: whenever a card is discarded, anyone who has SEEN a card of the same rank
-  (in either hand) snaps it automatically: that card is thrown away too. Snapping one of the
-  agent's cards makes you give them one of yours. Kings match each other (any colour).
+  (in either hand) snaps it automatically: that card is thrown away too. This includes a card
+  you only see through the discarded card's own power (discard a 7, peek, find a 7 → snapped).
+  Snapping one of the agent's cards makes you give them one of yours. Kings match each other
+  (any colour), but nobody snaps their OWN black King (−1) or Joker (0); the other player's are fair game.
+  The Cambio caller's cards can't be snapped, and the caller can't snap.
   {BOLD}Cambio{RST}: instead of drawing, call Cambio. Your hand is frozen; the agent gets one last
   turn (8, 9, 10, J and Q have no power on it), then all cards are revealed.
   Ties: more cards wins; if still tied, whoever called Cambio loses.
@@ -281,6 +284,7 @@ def game_record(g: CambioGame, human: int, seed: int, actions: list, agent_name:
     CambioGame(); reset(seed=seed, first_player=0); then step(a) for each [actor, a]."""
     a = 1 - human
     return dict(time=time.strftime("%Y-%m-%d %H:%M:%S"), seed=seed, human_seat=human,
+                rules=getattr(E, "RULES_VERSION", 1),
                 agent=agent_name, agent_desc=agent_desc, agent_member=member,
                 result=int(g.returns()[human]),            # +1 human win, -1 loss, 0 draw
                 human_score=g.score(human), agent_score=g.score(a),
@@ -377,7 +381,9 @@ def run(opponent, agent_name: str = "the agent", seat: Optional[int] = None,
     """log_path: append every finished game to this JSON-lines file (None = no log)."""
     import random
     score = [0, 0, 0]
-    seed = seed if seed is not None else random.randrange(10**9)
+    # OS entropy, not the global `random`: loading an sb3 model reseeds the global
+    # RNG with its training seed, which made every session replay the same deals.
+    seed = seed if seed is not None else random.SystemRandom().randrange(10**9)
     print("\033[2J\033[H" + RULES)
     input(f"   {GREY}press Enter to start…{RST}")
     game = 0

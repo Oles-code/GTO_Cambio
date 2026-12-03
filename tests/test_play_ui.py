@@ -60,14 +60,17 @@ def test_packaged_agent_matches_trained_models():
     pytest.importorskip("torch")
     from cambio.env import CambioEnv
     from play_ui.agent import Agent
-    from rl.exploitability import PSRO_STATE
+    import re
+    from rl.common import RESULTS
     from rl.fast_policy import fast_policy
     from rl.train import load_model
-    st = json.load(open(PSRO_STATE))
-    paths = {m["name"]: m["path"] for m in st["members"] if m["kind"] == "nn"}
     agent = Agent(WEIGHTS, seed=0)
+    run = re.search(r"results/psro/(\w+)", agent.description).group(1)   # which PSRO run was packaged
+    st = json.load(open(os.path.join(RESULTS, "psro", run, "state.json")))
+    paths = {m["name"]: m["path"] for m in st["members"] if m["kind"] == "nn"}
     ref = [fast_policy(load_model(paths[n])) for n in agent.names]
-    env, h = CambioEnv(opponent=HeuristicPolicy()), HeuristicPolicy()
+    hist = agent.nets[0].hist
+    env, h = CambioEnv(opponent=HeuristicPolicy(), hist=hist), HeuristicPolicy()
     obs, _ = env.reset(seed=0)
     for _ in range(400):
         mask = env.action_masks()

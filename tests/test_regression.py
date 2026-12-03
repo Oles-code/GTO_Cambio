@@ -13,8 +13,8 @@ from cambio.env import CambioEnv
 from cambio.evaluate import play_match
 from cambio.policies import HeuristicPolicy, RandomPolicy
 
-GOLDEN = "5a5837fa00226f9b3d4fa7fe2bc1f193296d4353929b08aab648f216cfedd750"
-GOLDEN_MATCH = "0.0266666667 0.0301956952 308 0 292"
+GOLDEN = "da185a48588ef37f3420c0beff2889f08981d72e63d16e4005f1da9a91254ee4"
+GOLDEN_MATCH = "-0.0133333333 0.0302252168 296 0 304"
 
 
 def trajectory_hash(n_eps: int = 300) -> str:

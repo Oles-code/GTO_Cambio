@@ -218,3 +218,89 @@ def test_heuristic_queen_swap_with_empty_own_hand():
     assert a == E.A_SKIP
     g.step(a)
     check_invariants(g)
+
+
+def test_snap_after_peek_on_final_turn():
+    """Logged game: agent calls Cambio; on the final turn the human discards a
+    drawn 7, peeks at their own unseen 7 -> it is snapped (the 7 is still on top)."""
+    h0 = [card(4, SPADES), card(5, SPADES), card(7, SPADES), card(3, SPADES)]   # slot 2: unseen 7
+    h1 = [card(1, HEARTS), card(2, HEARTS), card(3, HEARTS), card(6, HEARTS)]
+    g = CambioGame()
+    g.reset(deck=make_deck(h0, h1, [card(7, HEARTS)]), first_player=1)
+    g.step(E.A_CALL)                        # P1 calls; P0 gets the final turn
+    assert g.final_turn and g.to_act == 0
+    g.step(E.A_DRAW); g.step(E.A_DISCARD)   # discard the 7: nobody knows a 7 yet
+    assert g.phase == E.PEEK_OWN and len(g.hands[0]) == 4
+    g.step(E.own(2))                        # peek at own 7 -> snapped
+    assert g.is_terminal
+    assert sorted(CARD_TYPE[c] for c in g.hands[0]) == [3, 4, 5]
+    assert g.discard[-1] == card(7, SPADES)
+
+
+def test_snap_after_peek_opp_then_give_and_caller_protected():
+    h0 = [card(4, SPADES), card(5, SPADES), card(10, CLUBS), card(3, SPADES)]
+    h1 = [card(1, HEARTS), card(2, HEARTS), card(9, HEARTS), card(6, HEARTS)]
+    g = CambioGame()
+    g.reset(deck=make_deck(h0, h1, [card(9, SPADES)]))
+    g.step(E.A_DRAW); g.step(E.A_DISCARD)   # 9: peek at an opponent card
+    g.step(E.opp(2))                        # it is a 9 -> P0 snaps it, then gives a card
+    assert g.phase == E.GIVE and g.to_act == 0 and len(g.hands[1]) == 3
+    g.step(E.own(0))
+    assert len(g.hands[0]) == 3 and len(g.hands[1]) == 4 and g.current == 1
+    # the caller's cards can never be snapped, even when learned by a peek
+    g2 = CambioGame()
+    g2.reset(deck=make_deck(h0, h1, [card(9, SPADES)]), first_player=1)
+    g2.step(E.A_CALL)
+    g2.step(E.A_DRAW); g2.step(E.A_DISCARD)
+    assert g2.is_terminal                   # 8/9 are dead on the final turn anyway
+    g3 = CambioGame()                       # peek own on final turn, but the match is in the caller's hand
+    h1b = [card(1, HEARTS), card(7, HEARTS), card(9, HEARTS), card(6, HEARTS)]
+    g3.reset(deck=make_deck([card(4, SPADES), card(5, SPADES), card(2, CLUBS), card(3, SPADES)],
+                            h1b, [card(7, SPADES)]), first_player=1)
+    g3.step(E.A_CALL)                       # P1 (knows its 7 in slot 1) calls
+    g3.step(E.A_DRAW); g3.step(E.A_DISCARD); g3.step(E.own(2))
+    assert g3.is_terminal and len(g3.hands[1]) == 4 and len(g3.hands[0]) == 4
+
+
+def test_black_king_never_snapped_from_own_hand():
+    # P0 knows its own black King (slot 0) and the opponent's black King (via peek)
+    bk_own, bk_opp = card(13, SPADES), card(13, CLUBS)
+    h0 = [bk_own, card(5, SPADES), card(4, SPADES), card(3, SPADES)]
+    h1 = [card(1, HEARTS), card(2, HEARTS), bk_opp, card(6, HEARTS)]
+    g = CambioGame()
+    # P0 discards a drawn red King: only P0 knows a King (its own black one) -> no snap
+    g.reset(deck=make_deck(h0, h1, [card(13, HEARTS)]))
+    g.step(E.A_DRAW); g.step(E.A_DISCARD)
+    assert len(g.hands[0]) == 4 and g.current == 1
+    # opponent's black King is snapped when known: P0 peeks it with a 9 after a King discard
+    g = CambioGame()
+    g.reset(deck=make_deck(h0, h1, [card(9, SPADES), card(5, HEARTS), card(13, DIAMONDS)]))
+    g.step(E.A_DRAW); g.step(E.A_DISCARD); g.step(E.opp(2))     # P0 now knows P1's black King
+    g.step(E.A_DRAW); g.step(E.A_DISCARD)                         # P1 discards a 5
+    g.step(E.A_DRAW); g.step(E.A_DISCARD)                         # P0 discards a red King
+    assert bk_opp in g.discard and bk_own in g.hands[0]
+    assert g.phase == E.GIVE and g.to_act == 0
+
+
+def test_joker_never_snapped_from_own_hand():
+    # Jokers are card ids 0 and 1. P0 knows its own Joker (slot 0).
+    jk_own, jk_opp = 0, 1
+    h0 = [jk_own, card(5, SPADES), card(4, SPADES), card(3, SPADES)]
+    h1 = [card(1, HEARTS), card(2, HEARTS), jk_opp, card(6, HEARTS)]
+    g = CambioGame()
+    g.reset(deck=make_deck(h0, h1, [card(9, SPADES), card(7, HEARTS)]))
+    g.step(E.A_DRAW); g.step(E.A_DISCARD); g.step(E.opp(2))     # P0 now knows P1's Joker
+    # P1 replaces its (unseen) Joker with a drawn 7: Joker discarded face-up.
+    # P0 knows only its own Joker -> no snap from own hand.
+    g.step(E.A_DRAW); g.step(E.own(2))
+    assert jk_opp in g.discard and jk_own in g.hands[0] and len(g.hands[0]) == 4
+    assert g.current == 0 and g.phase == E.START
+    # opponent's Joker is snapped when known: P0 knows P1's Joker, P1 discards the other Joker
+    h0b = [card(1, SPADES), card(5, SPADES), card(4, SPADES), card(3, SPADES)]
+    h1b = [card(1, HEARTS), card(2, HEARTS), jk_opp, card(6, HEARTS)]
+    g = CambioGame()
+    g.reset(deck=make_deck(h0b, h1b, [card(9, SPADES), jk_own]))
+    g.step(E.A_DRAW); g.step(E.A_DISCARD); g.step(E.opp(2))     # P0 now knows P1's Joker
+    g.step(E.A_DRAW); g.step(E.A_DISCARD)                         # P1 discards a drawn Joker
+    assert jk_opp in g.discard and len(g.hands[1]) == 3
+    assert g.phase == E.GIVE and g.to_act == 0

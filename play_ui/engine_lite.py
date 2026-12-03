@@ -104,6 +104,10 @@ PHASE_NAMES = ["START", "DRAWN", "PEEK_OWN", "PEEK_OPP", "SWAP_HANDS",
                "JACK_OWN", "JACK_OPP", "QUEEN_LOOK", "QUEEN_SWAP",
                "SNAP_CHOOSE", "GIVE", "TERMINAL"]
 _END_TURN = -1          # continuation marker
+# Rules version (game logs record it). 1: original; 2: snapping stays open after an
+# ability (peeked card can snap the ability card), own black Kings are never snapped.
+# 3: own Jokers are never snapped either.
+RULES_VERSION = 3
 NO_KEEP = -100          # kept_over value of cards that were not kept from a draw
 
 
@@ -149,6 +153,9 @@ class CambioGame:
         self.cont = _END_TURN            # what happens after snap resolution
         self.snapper: Optional[int] = None
         self.snap_options: list[tuple[int, int]] = []   # (owner, slot)
+        # discarded ability card that nobody snapped: after its ability is used,
+        # cards that became known can still snap it (see _after_ability)
+        self.post_snap: Optional[int] = None
         self.winner: Optional[int] = None  # 0, 1, or None for a draw
         self.log: list[str] = []
         # Public per-card history (indexed by card id; describes the card's most
@@ -303,21 +310,21 @@ class CambioGame:
         elif ph == PEEK_OWN:
             if a != A_SKIP:
                 self.known[p].add(self.hands[p][a - OWN0])
-            self._end_turn()
+            self._after_ability()
 
         elif ph == PEEK_OPP:
             if a != A_SKIP:
                 self.known[p].add(self.hands[o][a - OPP0])
-            self._end_turn()
+            self._after_ability()
 
         elif ph == SWAP_HANDS:
             if a == A_USE:
                 self.hands[0], self.hands[1] = self.hands[1], self.hands[0]
-            self._end_turn()
+            self._after_ability()
 
         elif ph == JACK_OWN:
             if a == A_SKIP:
-                self._end_turn()
+                self._after_ability()
             else:
                 self.pending_own = a - OWN0
                 self.phase = JACK_OPP
@@ -328,11 +335,11 @@ class CambioGame:
             self._moved(self.hands[p][i], taken=p)
             self._moved(self.hands[o][j], sent=p)
             self.pending_own = None
-            self._end_turn()
+            self._after_ability()
 
         elif ph == QUEEN_LOOK:
             if a == A_SKIP:
-                self._end_turn()
+                self._after_ability()
             else:
                 j = a - OPP0
                 self.known[p].add(self.hands[o][j])
@@ -346,7 +353,7 @@ class CambioGame:
                 self._moved(self.hands[p][i], taken=p)
                 self._moved(self.hands[o][j], sent=p)
             self.pending_opp = None
-            self._end_turn()
+            self._after_ability()
 
         elif ph == SNAP_CHOOSE:
             if a < OPP0:
@@ -387,6 +394,20 @@ class CambioGame:
         self.discard.append(card)
         self.known[0].add(card)
         self.known[1].add(card)
+        self.post_snap = card
+        self._resolve_snap(card, discarder_saw, cont)
+
+    def _after_ability(self) -> None:
+        """End of an ability: the discarded ability card is still on top of the
+        pile, and a card that just became known (peek, Queen look) can snap it."""
+        c, self.post_snap = self.post_snap, None
+        if c is not None and self.discard and self.discard[-1] == c:
+            self._resolve_snap(c, discarder_saw=True, cont=_END_TURN)
+        else:
+            self._end_turn()
+
+    def _resolve_snap(self, card: int, discarder_saw: bool, cont: int) -> None:
+        """Snap resolution for `card` (top of the pile), then continue with `cont`."""
         self.cont = cont
         rank = self.card_rank[card]
 
@@ -395,6 +416,7 @@ class CambioGame:
         if not able:
             self._continue()
             return
+        self.post_snap = None               # matched: no second snap on this card
         if len(able) == 1:
             snapper = able[0]
         else:
@@ -423,6 +445,8 @@ class CambioGame:
                 continue                    # caller's cards cannot be matched
             for slot, c in enumerate(self.hands[owner]):
                 if c in k and self.card_rank[c] == rank:
+                    if owner == q and CARD_TYPE[c] in (KING_BLACK, JOKER):
+                        continue            # nobody throws away their own black King (-1) or Joker (0)
                     out.append((owner, slot))
         return out
 
@@ -471,6 +495,7 @@ class CambioGame:
             self.to_act = p
 
     def _end_turn(self) -> None:
+        self.post_snap = None
         self.turn += 1
         if self.final_turn or not self.deck:
             self._finish()

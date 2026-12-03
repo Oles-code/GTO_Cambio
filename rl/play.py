@@ -40,7 +40,7 @@ def load_opponent(name: str, seed: int):
 def main():
     ap = argparse.ArgumentParser(description=__doc__,
                                  formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("--opponent", choices=["psro", "selfplay", "heuristic", "psro_hist", "selfplay_hist"], default="psro")
+    ap.add_argument("--opponent", choices=["psro", "selfplay", "heuristic", "psro_hist", "selfplay_hist"], default="psro_hist")
     ap.add_argument("--seat", type=int, choices=[0, 1], default=None)
     ap.add_argument("--seed", type=int, default=None)
     ap.add_argument("--delay", type=float, default=0.9, help="pause after agent moves (s)")
@@ -50,7 +50,7 @@ def main():
     args = ap.parse_args()
     from rl.common import RESULTS
     log = None if args.no_log else (args.log or os.path.join(RESULTS, "human", "games.jsonl"))
-    opp, name = load_opponent(args.opponent, seed=random.randrange(10**6))
+    opp, name = load_opponent(args.opponent, seed=random.SystemRandom().randrange(10**6))
     run(opp, name, seat=args.seat, seed=args.seed, delay=args.delay, log_path=log)
 
 
