@@ -9,7 +9,7 @@ from cambio.engine import MAX_SLOTS, NO_KEEP, CambioGame, opp, own
 from cambio.env import CambioEnv
 from cambio.obs import HIST_DIM, OBS_DIM, OBS_DIM_HIST, encode, encode_hist
 from cambio.policies import HeuristicPolicy
-from play_ui import engine_lite as L
+from claude_MLP_agent import engine_lite as L
 
 from test_engine import HEARTS, SPADES, card, make_deck
 

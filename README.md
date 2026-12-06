@@ -57,20 +57,39 @@ After any discard, either player may try to match it: they name a card of the sa
 2. If scores are equal, the player with more cards in hand wins.
 3. If scores and card counts are both equal, the player who called Cambio loses. If nobody called Cambio because the deck ran out, the game is a draw.
 
+## Play
+
+```bash
+python play_cambio.py
+```
+
+The launcher asks which game you want:
+
+1. **2-draw Cambio**: a 10-card variant solved exactly. You play the equilibrium bot
+   (`2_draw_cambio/`).
+2. **Heads-up Cambio**: the full game. Next you choose an agent: the Claude MLP agent
+   (`claude_MLP_agent/`) or the heuristic baseline.
+
+To add another agent, add an entry to `AGENTS` in `play_cambio.py`. Run
+`python play_cambio.py --help` for flags that skip the menus.
+
 ## Code
 
 ```
-cambio/
-  engine.py     game state machine: rules, per-player knowledge, legal-action masks
-  obs.py        observation vector for a player (only what that player can know)
-  policies.py   RandomPolicy, parametrised HeuristicPolicy, SB3Policy wrapper
-  env.py        Gymnasium single-agent env (agent vs opponent policy), action_masks()
-  evaluate.py   seat-swapped matches with common random numbers, payoff matrices,
-                max-min LP solver
+play_cambio.py   launcher: pick the game, then the agent
+cambio/          shared full-game engine
+  engine.py      game state machine: rules, per-player knowledge, legal-action masks
+  obs.py         observation vector for a player (only what that player can know)
+  policies.py    RandomPolicy, parametrised HeuristicPolicy, SB3Policy wrapper
+  env.py         Gymnasium single-agent env (agent vs opponent policy), action_masks()
+  evaluate.py    seat-swapped matches with common random numbers, payoff matrices,
+                 max-min LP solver
+play_ui/ui.py    terminal UI for the full game; any policy(game, player) can be the opponent
+2_draw_cambio/   the solved 2-draw variant (CFR+), see its README
+claude_MLP_agent/  RL agent (PPO, self-play, PSRO), its results and models, see its README
 scripts/
   heuristic_meta_game.py   grid of heuristic strategies -> payoff matrix -> LP
-  check_maskable_ppo.py    short MaskablePPO training run as a setup check
-tests/                     rules scenarios, random-play invariants, env checks
+tests/           rules scenarios, random-play invariants, env checks
 ```
 
 Quick start:
@@ -79,7 +98,7 @@ Quick start:
 pip install -r requirements.txt
 pytest -q
 python scripts/heuristic_meta_game.py --deals 2000
-python scripts/check_maskable_ppo.py --steps 50000
+python claude_MLP_agent/scripts/check_maskable_ppo.py --steps 50000
 ```
 
 ### Action space

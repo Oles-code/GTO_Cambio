@@ -146,10 +146,21 @@ class Game:
             return set(range(len(ev)))
         return set(np.flatnonzero(ev >= np.nanmax(ev) - 1e-6).tolist())
 
+    def _useful_peek(self, a: int) -> bool:
+        """Peeking at a card you have not seen is never worse than skipping."""
+        s, me = self.s, self.me
+        if s.phase == PEEK_OWN and a != A_SKIP:
+            return not s.hands[me][a - OWN0][1 + me]
+        if s.phase == PEEK_OPP and a != A_SKIP:
+            return not s.hands[1 - me][a - OPP0][1 + me]
+        return False
+
     def optimal_index(self, sigma, hints) -> int:
-        """Best move by expected score (win - loss); ties go to the equilibrium's
-        favourite."""
-        return max(self.best_actions(hints), key=lambda j: sigma[j])
+        """Best move by expected score (win - loss). Among tied moves, prefer peeking
+        at an unseen card (never worse), then the equilibrium's favourite."""
+        acts = self.s.legal_actions()
+        return max(self.best_actions(hints),
+                   key=lambda j: (self._useful_peek(acts[j]), sigma[j]))
 
     def human_turn(self) -> bool:
         """Returns False if the player quits."""
@@ -163,12 +174,15 @@ class Game:
         while True:
             print(bold("\n  Your move:"))
             best = self.best_actions(hints) if self.hints else set()
+            rec = self.optimal_index(sigma, hints) if self.hints else -1
             for k, a in enumerate(acts):
                 line = f"   {k + 1}. {self.action_text(a)}"
                 if self.hints:
                     w, d, l = hints[k]
                     line = f"{line:<66} win {100 * w:5.1f}%  draw {100 * d:4.1f}%  loss {100 * l:5.1f}%"
-                    if k in best:
+                    if k == rec:
+                        line += "  ★ recommended"
+                    elif k in best:
                         line += "  ★"
                     if sigma[k] > 0.005 and len(best) < len(acts):
                         line += dim(f"  (optimal mix {100 * sigma[k]:.0f}%)")

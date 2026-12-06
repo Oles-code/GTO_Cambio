@@ -72,7 +72,9 @@ Each player looks at 2 of their 4 cards at the start. The table gives each playe
 | discarded a 7 (may peek at own card) | 6.2% | peek 82.3%, skip 17.7% |
 | discarded a 9 (may peek at opponent's card) | 10.5% | peek 82.6%, skip 17.4% |
 
-Takeaways: nobody ever calls Cambio. Low cards (Joker, Ace, black King) are always kept and the red King is almost always thrown away. A drawn 7 or 9 is a close call either way. The second player sometimes skips a peek, but those peeks are worthless because the game usually ends on that turn.
+Takeaways: nobody ever calls Cambio. Low cards (Joker, Ace, black King) are always kept and the red King is almost always thrown away. A drawn 7 or 9 is a close call either way.
+
+**Why does the second player sometimes skip a peek?** Peeking is never worse than skipping. After a 7 you might find the other 7 in your hand and snap it. After a 9 you might find the other 9 in the opponent's hand and snap it. With win/loss scoring, though, a better score only matters if it changes who wins. In every spot where the equilibrium skips, peeking gives exactly the same win chance. Example: you hold Joker + Ace + the other 7 + one unknown card, and the opponent's total is about 9 or 18. Snapping the 7 takes 7 points off your total, but your unknown card decides the game either way: a Joker wins both ways and a 9 loses both ways. Spots where skipping really costs something exist only after the player has already made a move the equilibrium never makes. Nash equilibrium does not constrain play there, and the chance of reaching them is below 1e-7 per game.
 
 ## Spots where optimal play mixes
 

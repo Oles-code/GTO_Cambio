@@ -45,8 +45,9 @@ The full readable summary is in `results/summary.md`.
 You play against the equilibrium bot. At every decision, type a move number or one of:
 
 - `h`: hints on/off. Each move shows your chance of **win / draw / loss** if you take
-  it and play perfectly afterwards, and ★ marks the best move(s). When the equilibrium
-  mixes between moves, that mix is shown too.
+  it and play perfectly afterwards. ★ marks the best move(s), and "★ recommended" is the
+  one `o` would play. Among tied moves it prefers peeking at an unseen card, which is
+  never worse. When the equilibrium mixes between moves, that mix is shown too.
 - `o`: let the optimal strategy make this move.
 - `q`: quit.
 

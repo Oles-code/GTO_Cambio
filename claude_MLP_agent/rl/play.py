@@ -1,6 +1,6 @@
 """Play against a trained agent in the terminal (repo version; the shareable
 standalone version is built by claude_MLP_agent/rl/package_game.py).
-The usual way in is the top-level launcher:  python play.py
+The usual way in is the top-level launcher:  python play_cambio.py
 
     python -m claude_MLP_agent.rl.play                       # vs the final PSRO mixture
     python -m claude_MLP_agent.rl.play --opponent selfplay   # vs the Stage-2 self-play policy
