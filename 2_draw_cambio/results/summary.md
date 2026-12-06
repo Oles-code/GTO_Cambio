@@ -1,6 +1,6 @@
 # 2-draw Cambio: what optimal play looks like
 
-Both players play the Nash equilibrium found by CFR+. Neither player can do better by changing their own strategy, and the strategy is unexploitable to within 2.9e-07 of a game.
+Both players play the Nash equilibrium found by CFR+. Neither can gain by changing strategy (exploitability 2.9e-07 of a game).
 
 ## Who wins?
 
@@ -10,15 +10,13 @@ Both players play the Nash equilibrium found by CFR+. Neither player can do bett
 | second player wins | **49.7%** |
 | draw | 0.8% |
 
-- Score each game as +1 win, 0 draw, −1 loss. The first player then expects **-0.0016** per game (= 49.5% − 49.7%), and the second player expects +0.0016. The game is almost exactly fair, with a very slight edge for the second player.
-- Draws happen when the deck runs out (nobody called Cambio) with equal scores and equal numbers of cards.
-- The expected score is the same in every equilibrium. The split between wins and draws is for this particular equilibrium. Another equilibrium could trade some wins and losses for draws and still have the same expected score.
+Scoring +1 / 0 / −1, the first player expects **-0.0016** per game: the game is almost exactly fair. That value is the same in every equilibrium. The win/draw split is not: another equilibrium could swap some wins and losses for draws. Draws only happen when the deck runs out with equal scores and equal hand sizes.
 
 ## Starting hands
 
-Each player looks at 2 of their 4 cards at the start. The table gives each player's chances given the two cards they looked at, with optimal play from both sides. "Chance of this hand" is how likely a player is to see this pair (the column sums to 100%).
+Your chances given the two cards you looked at, with optimal play from both sides.
 
-| cards you looked at | chance of this hand | as first player: win / draw / loss | as second player: win / draw / loss |
+| cards you looked at | chance of this hand | first player: win / draw / loss | second player: win / draw / loss |
 |---|---|---|---|
 | Joker + black King | 4.4% | 75.9% / 0.0% / 24.1% | 77.3% / 0.2% / 22.5% |
 | Ace + black King | 4.4% | 71.9% / 0.0% / 28.1% | 73.3% / 0.2% / 26.6% |
@@ -42,68 +40,61 @@ Each player looks at 2 of their 4 cards at the start. The table gives each playe
 
 ## What each player does
 
-"How often" is the chance the situation comes up in a game. The last column says how often the player takes each option when it does.
+"How often" is the share of games where the situation comes up.
 
-### First player
+| situation | how often (1st / 2nd) | first player | second player |
+|---|---|---|---|
+| start of turn | 100.0% / 100.0% | draw 100.0%, call Cambio 0.0% | draw 100.0%, call Cambio 0.0% |
+| drew a Joker | 20.0% / 20.0% | discard 0.0%, keep 100.0% | discard 0.4%, keep 99.6% |
+| drew an Ace | 20.0% / 20.0% | discard 0.0%, keep 100.0% | discard 2.7%, keep 97.3% |
+| drew a 7 | 20.0% / 20.0% | discard 51.3%, keep 48.7% | discard 31.2%, keep 68.8% |
+| drew a 9 | 20.0% / 20.0% | discard 61.1%, keep 38.9% | discard 52.7%, keep 47.3% |
+| drew the black King | 10.0% / 10.0% | discard 0.0%, keep 100.0% | discard 5.2%, keep 94.8% |
+| drew the red King | 10.0% / 10.0% | discard 94.4%, keep 5.6% | discard 90.1%, keep 3.6%, swap for your black King, then snap it 6.3% |
+| discarded a 7 (may peek at own card) | 10.3% / 6.2% | peek 100.0% | peek 82.3%, don't peek 17.7% |
+| discarded a 9 (may peek at opponent's card) | 12.2% / 10.5% | peek 100.0% | peek 82.6%, don't peek 17.4% |
 
-| situation | how often | what they do |
-|---|---|---|
-| start of turn | 100.0% | draw 100.0%, call Cambio 0.0% |
-| drew a Joker | 20.0% | discard it 0.0%, keep it (swap into hand) 100.0% |
-| drew an Ace | 20.0% | discard it 0.0%, keep it (swap into hand) 100.0% |
-| drew a 7 | 20.0% | discard it 51.3%, keep it (swap into hand) 48.7% |
-| drew a 9 | 20.0% | discard it 61.1%, keep it (swap into hand) 38.9% |
-| drew the black King | 10.0% | discard it 0.0%, keep it (swap into hand) 100.0% |
-| drew the red King | 10.0% | discard it 94.4%, keep it (swap into hand) 5.6% |
-| discarded a 7 (may peek at own card) | 10.3% | peek 100.0%, skip 0.0% |
-| discarded a 9 (may peek at opponent's card) | 12.2% | peek 100.0%, skip 0.0% |
+Nobody ever calls Cambio. Low cards are kept, the red King is thrown away, and a drawn 7 or 9 is close to a coin flip.
 
-### Second player
+**Why does the second player ever keep the red King or skip a peek?** Only winning counts, not the margin, so many late spots are exact ties:
 
-| situation | how often | what they do |
-|---|---|---|
-| start of turn | 100.0% | draw 100.0%, call Cambio 0.0% |
-| drew a Joker | 20.0% | discard it 0.4%, keep it (swap into hand) 99.6% |
-| drew an Ace | 20.0% | discard it 2.7%, keep it (swap into hand) 97.3% |
-| drew a 7 | 20.0% | discard it 31.2%, keep it (swap into hand) 68.8% |
-| drew a 9 | 20.0% | discard it 52.7%, keep it (swap into hand) 47.3% |
-| drew the black King | 10.0% | discard it 5.2%, keep it (swap into hand) 94.8% |
-| drew the red King | 10.0% | discard it 90.1%, keep it (swap into hand) 9.9% |
-| discarded a 7 (may peek at own card) | 6.2% | peek 82.3%, skip 17.7% |
-| discarded a 9 (may peek at opponent's card) | 10.5% | peek 82.6%, skip 17.4% |
-
-Takeaways: nobody ever calls Cambio. Low cards (Joker, Ace, black King) are always kept and the red King is almost always thrown away. A drawn 7 or 9 is a close call either way.
-
-**Why does the second player sometimes skip a peek?** Peeking is never worse than skipping. After a 7 you might find the other 7 in your hand and snap it. After a 9 you might find the other 9 in the opponent's hand and snap it. With win/loss scoring, though, a better score only matters if it changes who wins. In every spot where the equilibrium skips, peeking gives exactly the same win chance. Example: you hold Joker + Ace + the other 7 + one unknown card, and the opponent's total is about 9 or 18. Snapping the 7 takes 7 points off your total, but your unknown card decides the game either way: a Joker wins both ways and a 9 loses both ways. Spots where skipping really costs something exist only after the player has already made a move the equilibrium never makes. Nash equilibrium does not constrain play there, and the chance of reaching them is below 1e-7 per game.
+- *Swap for your black King, then snap it:* put the red King where your black King was. The black King goes on the pile, and you snap the red King onto it (Kings match across colours), so both Kings leave your hand. This is usually tied with discarding, and better when the opponent knows where your black King is: discarding the red King would let them snap it.
+- *Keep* (the red King really stays): only in positions that are already lost whatever you do.
+- *Don't peek:* finding and snapping a card would not change who wins, so peeking and skipping win equally often.
 
 ## Spots where optimal play mixes
 
-These are the most common situations where the equilibrium splits between different kinds of action (e.g. 49% discard, 51% keep). Splits between interchangeable cards, such as two unseen slots, are left out, and so are mirror images (the same two cards looked at in the other order). Many of these are ties: with win/loss scoring, all the options are often exactly equally good.
+The most common spots where the equilibrium splits between different kinds of move. The options it mixes between always do equally well for you; the split matters only to stop the opponent from exploiting you. Left out: spots where every option wins equally often, mirror images, and repeats that differ only in slot numbers.
 
 ### First player
 
-- (comes up in 1.1% of games) You looked at Joker and 9. You draw a card. You drew a 7.  
-  → discard it 49.3%, own slot 3 25.3%, own slot 4 25.3%
-- (comes up in 0.3% of games) You looked at 7 and red King. You draw a card. You drew a 7.  
-  → discard it 50.0%, own slot 2 9.1%, own slot 3 20.4%, own slot 4 20.4%
+- (1.1% of games) You looked at Joker and 9. You draw a card. You drew a 7.  
+  → discard it 49.3%; keep it in place of your slot 3 (unknown card) 25.3%; keep it in place of your slot 4 (unknown card) 25.3%  
+  Each played option: win 37.1% / draw 0.4% / loss 62.5%.
+- (0.3% of games) You looked at 7 and red King. You draw a card. You drew a 7.  
+  → discard it 50.0%; keep it in place of your slot 2 (red King) 9.1%; keep it in place of your slot 3 (unknown card) 20.4%; keep it in place of your slot 4 (unknown card) 20.4%  
+  Each played option: win 2.4% / draw 0.0% / loss 97.6%.
 
 ### Second player
 
-- (comes up in 0.1% of games) You looked at Joker and Ace. Opponent draws a card. Opponent keeps the drawn card in slot 1 and discards the red King that was there. You draw a card. You drew a 9. You discard the drawn 9.  
-  → skip 33.3%, opponent slot 1 33.3%, opponent slot 2 33.3%
-- (comes up in 0.1% of games) You looked at Joker and Ace. Opponent draws a card. Opponent keeps the drawn card in slot 2 and discards the red King that was there. You draw a card. You drew a 9. You discard the drawn 9.  
-  → skip 33.3%, opponent slot 1 33.3%, opponent slot 2 33.3%
-- (comes up in 0.1% of games) You looked at Joker and Ace. Opponent draws a card. Opponent discards the drawn red King. You draw a card. You drew a 9. You discard the drawn 9.  
-  → skip 33.3%, opponent slot 1 33.3%, opponent slot 2 33.3%
-- (comes up in 0.1% of games) You looked at Joker and Ace. Opponent draws a card. Opponent keeps the drawn card in slot 2 and discards the red King that was there. You draw a card. You drew a 7. You discard the drawn 7.  
-  → skip 20.0%, own slot 1 20.0%, own slot 2 20.0%, own slot 3 20.0%, own slot 4 20.0%
-- (comes up in 0.1% of games) You looked at Joker and Ace. Opponent draws a card. Opponent keeps the drawn card in slot 1 and discards the red King that was there. You draw a card. You drew a 7. You discard the drawn 7.  
-  → skip 20.0%, own slot 1 20.0%, own slot 2 20.0%, own slot 3 20.0%, own slot 4 20.0%
-- (comes up in 0.1% of games) You looked at Joker and Ace. Opponent draws a card. Opponent discards the drawn red King. You draw a card. You drew a 7. You discard the drawn 7.  
-  → skip 20.0%, own slot 1 20.0%, own slot 2 20.0%, own slot 3 20.0%, own slot 4 20.0%
+- (0.1% of games) You looked at Joker and Ace. Opponent draws a card. Opponent keeps the drawn card in slot 1 and discards the red King that was there. You draw a card. You drew a 9. You discard the drawn 9.  
+  → don't peek 33.3%; peek at opponent's slot 1 (unknown card) 33.3%; peek at opponent's slot 2 (unknown card) 33.3%  
+  Each played option: win 72.5% / draw 0.0% / loss 27.5%.
+- (0.1% of games) You looked at Joker and Ace. Opponent draws a card. Opponent discards the drawn red King. You draw a card. You drew a 9. You discard the drawn 9.  
+  → don't peek 33.3%; peek at opponent's slot 1 (unknown card) 33.3%; peek at opponent's slot 2 (unknown card) 33.3%  
+  Each played option: win 72.2% / draw 0.0% / loss 27.8%.
+- (0.1% of games) You looked at 7 and 9. Opponent draws a card. Opponent keeps the drawn card in slot 1 and discards the red King that was there. You draw a card. You drew a 9.  
+  → discard it 50.0%; keep it in place of your slot 2 (9) 50.0%  
+  Each played option: win 33.3% / draw 0.0% / loss 66.7%.
+- (0.1% of games) You looked at 7 and 9. Opponent draws a card. Opponent discards the drawn red King. You draw a card. You drew a 9.  
+  → discard it 50.0%; keep it in place of your slot 2 (9) 50.0%  
+  Each played option: win 33.3% / draw 0.0% / loss 66.7%.
+- (0.1% of games) You looked at Joker and 9. Opponent draws a card. Opponent keeps the drawn card in slot 1 and discards the red King that was there. You draw a card. You drew a 9.  
+  → discard it 50.0%; keep it in place of your slot 2 (9) 50.0%  
+  Each played option: win 64.5% / draw 0.0% / loss 35.5%.
 
 ## Technical details
 
-- Game tree: 5,488,301 nodes, 3,874,278 terminal nodes, 66,348 information sets (40,507 first player / 25,841 second player), 278,822 infoset-actions.
+- Tree: 5,488,301 nodes (3,874,278 terminal), 66,348 information sets (40,507 first player / 25,841 second player), 278,822 infoset-actions.
 - CFR+ iterations: 3000.
-- Best response against the equilibrium: first player -0.001584, second player +0.001585. Exploitability 2.9e-07 (0 = exact equilibrium).
+- Best responses: first player -0.001584, second player +0.001585. Exploitability 2.9e-07.

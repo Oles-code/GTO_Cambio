@@ -22,8 +22,8 @@ from collections import defaultdict
 import numpy as np
 
 from cfr import Solver
-from game import (A_CALL, A_DISCARD, A_DRAW, A_SKIP, DEAL, OWN0, State, action_name,
-                  card_text, describe_key)
+from game import (A_CALL, A_DISCARD, A_DRAW, A_SKIP, BK, DEAL, OPP0, OWN0, RK, State,
+                  action_name, card_text, describe_key)
 from tree import build_tree
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -34,22 +34,66 @@ def pct(x: float) -> str:
     return f"{100 * x:.1f}%"
 
 
-def _category(a: int) -> str:
-    return action_name(a) if a in (A_DRAW, A_CALL, A_DISCARD, A_SKIP) else "slot"
+def known_hands(key: str) -> tuple[list, list]:
+    """Replay an infoset key: the chooser's view of (own hand, opponent hand), each a
+    list of card types, with None for cards the chooser has not seen."""
+    me = int(key[0])
+    hands = [[None] * 4, [None] * 4]
+    mine, theirs = hands[me], hands[1 - me]
+    seen, drawn, peek = 0, None, None
+    for tok in key[2:].split():
+        c = tok[0]
+        if c == "h":
+            mine[seen] = int(tok[1:])
+            seen += 1
+        elif c == "d":
+            drawn = int(tok[1:])
+        elif c == "=":
+            peek[0][peek[1]] = int(tok[1:])
+        elif c == "S":
+            hands[int(tok[2])].pop(int(tok[3]))
+        elif c == "P":
+            hands[int(tok[1])].append(None)
+        elif c == "G":
+            q = int(tok[1])
+            hands[1 - q].append(hands[q].pop(int(tok[2:])))
+        elif c in "01" and len(tok) > 1:
+            q, a = int(c), tok[1]
+            if a == "R":
+                hands[q][int(tok[2:].split(":")[0])] = drawn if q == me else None
+            elif a in "KQ" and tok[2] != "-":
+                peek = (hands[q] if a == "K" else hands[1 - q], int(tok[2:]))
+    return mine, theirs
 
 
-def _action_text(a: int) -> str:
+def _card_in(hand: list, i: int) -> str:
+    t = hand[i] if i < len(hand) else None
+    return "unknown card" if t is None else card_text(t)
+
+
+def action_text(a: int, acts: list, key: str) -> str:
+    """Plain-English label for action `a` at the infoset `key` (actions `acts`)."""
     if a == A_DRAW:
         return "draw"
     if a == A_CALL:
         return "call Cambio"
-    if a == A_DISCARD:
-        return "discard it"
+    mine, theirs = known_hands(key)
+    if acts[0] == A_DISCARD:                       # just drew a card
+        if a == A_DISCARD:
+            return "discard it"
+        i = a - OWN0
+        return f"keep it in place of your slot {i + 1} ({_card_in(mine, i)})"
     if a == A_SKIP:
-        return "skip"
-    if a < OWN0 + 12:
-        return f"own slot {a - OWN0 + 1}"
-    return f"opponent slot {a - OWN0 - 12 + 1}"
+        return "don't peek"
+    if a < OPP0:
+        i = a - OWN0
+        return f"peek at your slot {i + 1} ({_card_in(mine, i)})"
+    j = a - OPP0
+    return f"peek at opponent's slot {j + 1} ({_card_in(theirs, j)})"
+
+
+def _category(a: int) -> str:
+    return action_name(a) if a in (A_DRAW, A_CALL, A_DISCARD, A_SKIP) else "slot"
 
 
 def deal_nodes(t) -> list[tuple[int, tuple, tuple, float]]:
@@ -73,7 +117,8 @@ def deal_nodes(t) -> list[tuple[int, tuple, tuple, float]]:
     return out
 
 
-def summary(t, s: Solver, sigma: np.ndarray, ex: dict, iters: int, secs: float) -> str:
+def summary(t, s: Solver, sigma: np.ndarray, hints: np.ndarray, ex: dict, iters: int,
+            secs: float) -> str:
     r = s.reaches(sigma)
     node_reach = r[0] * r[1] * r[2]
     dec = t.iset >= 0
@@ -84,9 +129,8 @@ def summary(t, s: Solver, sigma: np.ndarray, ex: dict, iters: int, secs: float) 
     pw1 = 1.0 - pw0 - pd
 
     L = ["# 2-draw Cambio: what optimal play looks like", "",
-         "Both players play the Nash equilibrium found by CFR+. Neither player can "
-         "do better by changing their own strategy, and the strategy is unexploitable "
-         f"to within {ex['exploitability']:.1e} of a game.", ""]
+         "Both players play the Nash equilibrium found by CFR+. Neither can gain by "
+         f"changing strategy (exploitability {ex['exploitability']:.1e} of a game).", ""]
 
     # ------------------------------------------------------------ who wins
     L += ["## Who wins?", "",
@@ -94,16 +138,11 @@ def summary(t, s: Solver, sigma: np.ndarray, ex: dict, iters: int, secs: float) 
           f"| first player wins | **{pct(pw0)}** |",
           f"| second player wins | **{pct(pw1)}** |",
           f"| draw | {pct(pd)} |", "",
-          f"- Score each game as +1 win, 0 draw, −1 loss. The first player then expects "
-          f"**{ex['value']:+.4f}** per game (= {pct(pw0)} − {pct(pw1)}), and the second "
-          f"player expects {-ex['value']:+.4f}. The game is almost exactly fair, with a "
-          f"very slight edge for the second player.",
-          "- Draws happen when the deck runs out (nobody called Cambio) with equal "
-          "scores and equal numbers of cards.",
-          "- The expected score is the same in every equilibrium. The split between "
-          "wins and draws is for this particular equilibrium. Another equilibrium could "
-          "trade some wins and losses for draws and still have the same expected score.",
-          ""]
+          f"Scoring +1 / 0 / −1, the first player expects **{ex['value']:+.4f}** per game: "
+          "the game is almost exactly fair. That value is the same in every equilibrium. "
+          "The win/draw split is not: another equilibrium could swap some wins and losses "
+          "for draws. Draws only happen when the deck runs out with equal scores and "
+          "equal hand sizes.", ""]
 
     # ------------------------------------------------------------ starting hands
     deals = deal_nodes(t)
@@ -115,12 +154,10 @@ def summary(t, s: Solver, sigma: np.ndarray, ex: dict, iters: int, secs: float) 
         acc[k0][1:4] += prob * np.array([w, d, 1 - w - d])
         acc[k1][4:7] += prob * np.array([1 - w - d, d, w])
     L += ["## Starting hands", "",
-          "Each player looks at 2 of their 4 cards at the start. The table gives each "
-          "player's chances given the two cards they looked at, with optimal play from "
-          "both sides. \"Chance of this hand\" is how likely a player is to see this "
-          "pair (the column sums to 100%).", "",
-          "| cards you looked at | chance of this hand | as first player: win / draw / loss "
-          "| as second player: win / draw / loss |",
+          "Your chances given the two cards you looked at, with optimal play from both "
+          "sides.", "",
+          "| cards you looked at | chance of this hand | first player: win / draw / loss "
+          "| second player: win / draw / loss |",
           "|---|---|---|---|"]
     for hand in sorted(acc, key=lambda h: -(acc[h][1] / acc[h][0])):
         a = acc[hand]
@@ -144,14 +181,22 @@ def summary(t, s: Solver, sigma: np.ndarray, ex: dict, iters: int, secs: float) 
                 continue                      # forced draw on the final turn
             ctx, vals = "start of turn", {"draw": probs[0], "call Cambio": probs[1]}
         elif acts[0] == A_DISCARD and last.startswith("d"):
-            ctx = f"drew {card_text(int(last[1:]), True)}"
-            vals = {"discard it": probs[0], "keep it (swap into hand)": probs[1:].sum()}
-        elif acts[0] == A_SKIP and acts[1] == OWN0:
-            ctx, vals = "discarded a 7 (may peek at own card)", \
-                {"peek": probs[1:].sum(), "skip": probs[0]}
+            drawn = int(last[1:])
+            ctx = f"drew {card_text(drawn, True)}"
+            vals = {"discard": probs[0], "keep": 0.0}
+            if drawn == RK:
+                vals["swap for your black King, then snap it"] = 0.0
+            mine, _ = known_hands(key)
+            for a, q in zip(acts[1:], probs[1:]):
+                i = a - OWN0
+                if drawn == RK and i < len(mine) and mine[i] == BK:
+                    vals["swap for your black King, then snap it"] += q
+                else:
+                    vals["keep"] += q
         elif acts[0] == A_SKIP:
-            ctx, vals = "discarded a 9 (may peek at opponent's card)", \
-                {"peek": probs[1:].sum(), "skip": probs[0]}
+            what = "own" if acts[1] == OWN0 else "opponent's"
+            ctx = f"discarded a {'7' if acts[1] == OWN0 else '9'} (may peek at {what} card)"
+            vals = {"peek": probs[1:].sum(), "don't peek": probs[0]}
         else:
             continue
         for lab, v in vals.items():
@@ -160,71 +205,82 @@ def summary(t, s: Solver, sigma: np.ndarray, ex: dict, iters: int, secs: float) 
     order = ["start of turn"] + [f"drew {card_text(x, True)}" for x in range(6)] + \
         ["discarded a 7 (may peek at own card)", "discarded a 9 (may peek at opponent's card)"]
     L += ["## What each player does", "",
-          "\"How often\" is the chance the situation comes up in a game. The last "
-          "column says how often the player takes each option when it does.", ""]
-    for p in (0, 1):
-        L += [f"### {SEAT[p].capitalize()}", "",
-              "| situation | how often | what they do |", "|---|---|---|"]
-        for ctx in order:
-            if (p, ctx) not in agg:
-                continue
-            d = dict(agg[(p, ctx)])
-            rr = d.pop("_reach")
-            what = ", ".join(f"{k} {pct(v / rr)}" for k, v in d.items())
-            L.append(f"| {ctx} | {pct(rr)} | {what} |")
-        L.append("")
-    L += ["Takeaways: nobody ever calls Cambio. Low cards (Joker, Ace, black King) are "
-          "always kept and the red King is almost always thrown away. A drawn 7 or 9 is "
-          "a close call either way.", "",
-          "**Why does the second player sometimes skip a peek?** Peeking is never worse "
-          "than skipping. After a 7 you might find the other 7 in your hand and snap it. "
-          "After a 9 you might find the other 9 in the opponent's hand and snap it. "
-          "With win/loss scoring, though, a better score only matters if it changes who "
-          "wins. In every spot where the equilibrium skips, peeking gives exactly the "
-          "same win chance. Example: you hold Joker + Ace + the other 7 + one unknown "
-          "card, and the opponent's total is about 9 or 18. Snapping the 7 takes 7 points "
-          "off your total, but your unknown card decides the game either way: a Joker "
-          "wins both ways and a 9 loses both ways. Spots where skipping really costs "
-          "something exist only after the player has already made a move the "
-          "equilibrium never makes. Nash equilibrium does not constrain play there, and "
-          "the chance of reaching them is below 1e-7 per game.", ""]
+          "\"How often\" is the share of games where the situation comes up.", "",
+          "| situation | how often (1st / 2nd) | first player | second player |", "|---|---|---|---|"]
+    for ctx in order:
+        cells = []
+        for p in (0, 1):
+            d = dict(agg.get((p, ctx), {}))
+            rr = d.pop("_reach", 0.0)
+            cells.append((rr, ", ".join(f"{k} {pct(v / rr)}" for k, v in d.items()
+                                        if v / rr >= 5e-4 or k in ("discard", "keep",
+                                                                    "peek", "draw",
+                                                                    "call Cambio"))
+                          if rr else "—"))
+        L.append(f"| {ctx} | {pct(cells[0][0])} / {pct(cells[1][0])} | "
+                 f"{cells[0][1]} | {cells[1][1]} |")
+    L += ["",
+          "Nobody ever calls Cambio. Low cards are kept, the red King is thrown away, and "
+          "a drawn 7 or 9 is close to a coin flip.", "",
+          "**Why does the second player ever keep the red King or skip a peek?** "
+          "Only winning counts, not the margin, so many late spots are exact ties:",
+          "",
+          "- *Swap for your black King, then snap it:* put the red King where your black "
+          "King was. The black King goes on the pile, and you snap the red King onto it "
+          "(Kings match across colours), so both Kings leave your hand. This is usually "
+          "tied with discarding, and better when the opponent knows where your black King "
+          "is: discarding the red King would let them snap it.",
+          "- *Keep* (the red King really stays): only in positions that are already lost "
+          "whatever you do.",
+          "- *Don't peek:* finding and snapping a card would not change who wins, so "
+          "peeking and skipping win equally often.", ""]
 
     # ------------------------------------------------------------ mixed spots
     L += ["## Spots where optimal play mixes", "",
-          "These are the most common situations where the equilibrium splits between "
-          "different kinds of action (e.g. 49% discard, 51% keep). Splits between "
-          "interchangeable cards, such as two unseen slots, are left out, and so are mirror images "
-          "(the same two cards looked at in the other order). Many of these are "
-          "ties: with win/loss scoring, all the options are often exactly equally good.",
-          ""]
-    for p, cap in ((0, 8), (1, 6)):
-        rows = []
+          "The most common spots where the equilibrium splits between different kinds of "
+          "move. The options it mixes between always do equally well for you; the split "
+          "matters only to stop the opponent from exploiting you. Left out: spots where every option wins equally often, mirror "
+          "images, and repeats that differ only in slot numbers.", ""]
+    for p, cap in ((0, 5), (1, 5)):
+        rows, shown = [], set()
         for I in np.argsort(-i_reach):
             if i_reach[I] < 1e-4 or len(rows) >= cap:
                 break
             if t.i_player[I] != p:
                 continue
-            seen = [x for x in t.i_keys[I][2:].split() if x.startswith("h")]
+            key = t.i_keys[I]
+            seen = [x for x in key[2:].split() if x.startswith("h")]
             if seen != sorted(seen):
                 continue                          # mirror image of a listed spot
             s0, n = t.i_start[I], t.i_n[I]
-            probs = sigma[s0:s0 + n]
-            cats = {_category(a) for a, q in zip(t.i_actions[I], probs) if q > 0.02}
-            if len(cats) >= 2:
-                mix = ", ".join(f"{_action_text(a)} {pct(q)}"
-                                for a, q in zip(t.i_actions[I], probs) if q > 5e-3)
-                rows.append(f"- (comes up in {pct(i_reach[I])} of games) "
-                            f"{describe_key(t.i_keys[I])}  \n  → {mix}")
-        L += [f"### {SEAT[p].capitalize()}", ""] + rows + [""]
+            probs, h = sigma[s0:s0 + n], hints[s0:s0 + n]
+            margin = h[:, 0] - h[:, 2]
+            if np.ptp(margin) < 1e-4:
+                continue                          # every option equally good
+            acts = t.i_actions[I]
+            cats = {_category(a) for a, q in zip(acts, probs) if q > 0.02}
+            if len(cats) < 2:
+                continue
+            text = describe_key(key)
+            shape = "".join(ch if not ch.isdigit() else "#" for ch in text)
+            if shape in shown:
+                continue                          # same spot, other slot numbers
+            shown.add(shape)
+            mix = "; ".join(f"{action_text(a, acts, key)} {pct(q)}"
+                            for a, q in zip(acts, probs) if q > 5e-3)
+            w, d, l = h[np.argmax(probs)]
+            rows.append(f"- ({pct(i_reach[I])} of games) {text}  \n  → {mix}  \n"
+                        f"  Each played option: win {pct(w)} / draw {pct(d)} / loss {pct(l)}.")
+        L += [f"### {SEAT[p].capitalize()}", ""] + (rows or ["(none)"]) + [""]
+
     # ------------------------------------------------------------ technical
     L += ["## Technical details", "",
-          f"- Game tree: {t.n_nodes:,} nodes, {(t.kind == 0).sum():,} terminal nodes, "
+          f"- Tree: {t.n_nodes:,} nodes ({(t.kind == 0).sum():,} terminal), "
           f"{len(t.i_n):,} information sets ({(t.i_player == 0).sum():,} first player / "
           f"{(t.i_player == 1).sum():,} second player), {t.n_slots:,} infoset-actions.",
           f"- CFR+ iterations: {iters}" + (f" ({secs:.0f}s)." if secs else "."),
-          f"- Best response against the equilibrium: first player {ex['br0']:+.6f}, "
-          f"second player {ex['br1']:+.6f}. Exploitability "
-          f"{ex['exploitability']:.1e} (0 = exact equilibrium).", ""]
+          f"- Best responses: first player {ex['br0']:+.6f}, second player "
+          f"{ex['br1']:+.6f}. Exploitability {ex['exploitability']:.1e}.", ""]
     return "\n".join(L)
 
 
@@ -274,10 +330,10 @@ def main() -> None:
 
     ex = s.exploitability(sigma)
     print(f"value {ex['value']:+.6f}  exploitability {ex['exploitability']:.3e}")
-    save_policy(os.path.join(args.out, "policy.npz"), t, sigma,
-                s.hint_table(sigma, ex["br_sigma"]))
+    hints = s.hint_table(sigma, ex["br_sigma"])
+    save_policy(os.path.join(args.out, "policy.npz"), t, sigma, hints)
     with open(os.path.join(args.out, "summary.md"), "w") as f:
-        f.write(summary(t, s, sigma, ex, args.iters, secs))
+        f.write(summary(t, s, sigma, hints, ex, args.iters, secs))
     print(f"wrote {args.out}/")
 
 
