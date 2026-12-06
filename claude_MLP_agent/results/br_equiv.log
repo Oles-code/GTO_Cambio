@@ -1,0 +1,11 @@
+E_mlp_s1     rc=0    338s
+E_mlp_s0     rc=0    340s
+E_eq_small   rc=0    639s
+E_eq_s0      rc=0    888s
+E_eq_s1      rc=0    895s
+       run  heuristic_sto  heuristic_sto_se  heuristic_det  heuristic_det_se  random_sto  steps_to_0  train_s  EV_last1M
+  E_mlp_s0          0.232             0.009          0.248             0.009       0.334      500000    327.6      0.222
+  E_mlp_s1          0.232             0.009          0.236             0.009       0.317      500000    325.6      0.226
+   E_eq_s0          0.260             0.009          0.275             0.009       0.315      500000    845.6      0.245
+   E_eq_s1          0.287             0.009          0.297             0.009       0.315      500000    849.7      0.241
+E_eq_small          0.253             0.009          0.266             0.009       0.319      500000    602.0      0.245

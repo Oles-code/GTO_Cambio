@@ -1,0 +1,58 @@
+{
+  "run": "base_s1",
+  "steps": 4000000,
+  "train_seconds": 1084.7,
+  "steps_per_s": 3688,
+  "model": "models/br/base_s1.zip",
+  "final": {
+    "heuristic_sto": {
+      "mean": 0.0792,
+      "se": 0.009556345365637925,
+      "w": 5396,
+      "d": 0,
+      "l": 4604,
+      "n": 10000
+    },
+    "heuristic_det": {
+      "mean": 0.1352,
+      "se": 0.00954371041480704,
+      "w": 5676,
+      "d": 0,
+      "l": 4324,
+      "n": 10000
+    },
+    "random_sto": {
+      "mean": 0.2558,
+      "se": 0.008745774391895939,
+      "w": 6279,
+      "d": 0,
+      "l": 3721,
+      "n": 10000
+    },
+    "random_det": {
+      "mean": 0.2604,
+      "se": 0.008697901971150283,
+      "w": 6302,
+      "d": 0,
+      "l": 3698,
+      "n": 10000
+    }
+  },
+  "ppo": {
+    "lr": 0.0003,
+    "n_steps": 256,
+    "batch_size": 256,
+    "n_epochs": 10,
+    "gamma": 1.0,
+    "gae_lambda": 0.95,
+    "clip_range": 0.2,
+    "ent_coef": 0.01,
+    "vf_coef": 0.5,
+    "max_grad_norm": 0.5,
+    "net_arch": "256,256",
+    "activation": "tanh",
+    "n_envs": 16,
+    "lr_schedule": "constant"
+  },
+  "seed": 1
+}

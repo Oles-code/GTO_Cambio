@@ -1,0 +1,60 @@
+{
+  "run": "B_vflr3_vf512",
+  "steps": 4000000,
+  "train_seconds": 1067.1,
+  "steps_per_s": 3749,
+  "model": "models/br/B_vflr3_vf512.zip",
+  "final": {
+    "heuristic_sto": {
+      "mean": 0.2012,
+      "se": 0.00946158635342217,
+      "w": 6006,
+      "d": 0,
+      "l": 3994,
+      "n": 10000
+    },
+    "heuristic_det": {
+      "mean": 0.2134,
+      "se": 0.009388808121566266,
+      "w": 6067,
+      "d": 0,
+      "l": 3933,
+      "n": 10000
+    },
+    "random_sto": {
+      "mean": 0.301,
+      "se": 0.008575226346947367,
+      "w": 6505,
+      "d": 0,
+      "l": 3495,
+      "n": 10000
+    },
+    "random_det": {
+      "mean": 0.3236,
+      "se": 0.00865052451096828,
+      "w": 6618,
+      "d": 0,
+      "l": 3382,
+      "n": 10000
+    }
+  },
+  "ppo": {
+    "lr": 0.0003,
+    "n_steps": 256,
+    "batch_size": 1024,
+    "n_epochs": 10,
+    "gamma": 1.0,
+    "gae_lambda": 0.95,
+    "clip_range": 0.2,
+    "ent_coef": 0.01,
+    "vf_coef": 0.5,
+    "max_grad_norm": 0.5,
+    "net_arch": "256,256",
+    "vf_arch": "512,512",
+    "activation": "tanh",
+    "n_envs": 16,
+    "lr_schedule": "constant",
+    "vf_lr_mult": 3.0
+  },
+  "seed": 0
+}

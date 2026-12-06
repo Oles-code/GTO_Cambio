@@ -1,0 +1,64 @@
+{
+  "run": "H_eq_s0",
+  "steps": 4000000,
+  "train_seconds": 695.8,
+  "steps_per_s": 5749,
+  "model": "models/br/H_eq_s0.zip",
+  "final": {
+    "heuristic_sto": {
+      "mean": 0.282,
+      "se": 0.009123148928373024,
+      "w": 6410,
+      "d": 0,
+      "l": 3590,
+      "n": 10000
+    },
+    "heuristic_det": {
+      "mean": 0.2958,
+      "se": 0.009015360633134378,
+      "w": 6479,
+      "d": 0,
+      "l": 3521,
+      "n": 10000
+    },
+    "random_sto": {
+      "mean": 0.3022,
+      "se": 0.008733286097295305,
+      "w": 6511,
+      "d": 0,
+      "l": 3489,
+      "n": 10000
+    },
+    "random_det": {
+      "mean": 0.3236,
+      "se": 0.008696650754564621,
+      "w": 6618,
+      "d": 0,
+      "l": 3382,
+      "n": 10000
+    }
+  },
+  "ppo": {
+    "lr": 0.0003,
+    "n_steps": 256,
+    "batch_size": 1024,
+    "n_epochs": 4,
+    "gamma": 1.0,
+    "gae_lambda": 0.95,
+    "clip_range": 0.2,
+    "ent_coef": 0.01,
+    "vf_coef": 0.5,
+    "max_grad_norm": 0.5,
+    "net_arch": "256,256",
+    "vf_arch": "",
+    "activation": "tanh",
+    "n_envs": 16,
+    "lr_schedule": "constant",
+    "vf_lr_mult": 1.0,
+    "policy": "equiv",
+    "d_slot": 64,
+    "d_ctx": 128,
+    "hist": true
+  },
+  "seed": 0
+}

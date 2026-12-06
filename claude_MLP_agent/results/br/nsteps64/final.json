@@ -1,0 +1,58 @@
+{
+  "run": "nsteps64",
+  "steps": 4000000,
+  "train_seconds": 1086.7,
+  "steps_per_s": 3681,
+  "model": "models/br/nsteps64.zip",
+  "final": {
+    "heuristic_sto": {
+      "mean": 0.156,
+      "se": 0.009365379974587985,
+      "w": 5780,
+      "d": 0,
+      "l": 4220,
+      "n": 10000
+    },
+    "heuristic_det": {
+      "mean": 0.1854,
+      "se": 0.009439448534619359,
+      "w": 5927,
+      "d": 0,
+      "l": 4073,
+      "n": 10000
+    },
+    "random_sto": {
+      "mean": 0.2802,
+      "se": 0.008632062007359526,
+      "w": 6401,
+      "d": 0,
+      "l": 3599,
+      "n": 10000
+    },
+    "random_det": {
+      "mean": 0.2906,
+      "se": 0.008623526021309847,
+      "w": 6453,
+      "d": 0,
+      "l": 3547,
+      "n": 10000
+    }
+  },
+  "ppo": {
+    "lr": 0.0003,
+    "n_steps": 64,
+    "batch_size": 256,
+    "n_epochs": 10,
+    "gamma": 1.0,
+    "gae_lambda": 0.95,
+    "clip_range": 0.2,
+    "ent_coef": 0.01,
+    "vf_coef": 0.5,
+    "max_grad_norm": 0.5,
+    "net_arch": "256,256",
+    "activation": "tanh",
+    "n_envs": 16,
+    "lr_schedule": "constant"
+  },
+  "seed": 0
+}

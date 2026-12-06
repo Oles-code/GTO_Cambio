@@ -1,0 +1,22 @@
+[        0 steps      0s] heuristic_sto=-0.465 heuristic_det=-0.420 random_sto=+0.012 random_det=-0.015
+[  250,000 steps     54s] heuristic_sto=+0.044 heuristic_det=+0.085 random_sto=+0.216 random_det=+0.262
+[  500,000 steps    106s] heuristic_sto=+0.084 heuristic_det=+0.151 random_sto=+0.264 random_det=+0.285
+[  750,000 steps    160s] heuristic_sto=+0.144 heuristic_det=+0.160 random_sto=+0.291 random_det=+0.300
+[1,000,000 steps    217s] heuristic_sto=+0.217 heuristic_det=+0.219 random_sto=+0.299 random_det=+0.269
+[1,250,000 steps    270s] heuristic_sto=+0.189 heuristic_det=+0.235 random_sto=+0.284 random_det=+0.302
+[1,500,000 steps    324s] heuristic_sto=+0.203 heuristic_det=+0.211 random_sto=+0.315 random_det=+0.323
+[1,750,000 steps    377s] heuristic_sto=+0.186 heuristic_det=+0.189 random_sto=+0.291 random_det=+0.302
+[2,000,000 steps    429s] heuristic_sto=+0.209 heuristic_det=+0.188 random_sto=+0.309 random_det=+0.297
+[2,250,000 steps    487s] heuristic_sto=+0.188 heuristic_det=+0.214 random_sto=+0.309 random_det=+0.286
+[2,500,000 steps    543s] heuristic_sto=+0.190 heuristic_det=+0.183 random_sto=+0.301 random_det=+0.301
+[2,750,000 steps    601s] heuristic_sto=+0.196 heuristic_det=+0.223 random_sto=+0.273 random_det=+0.267
+[3,000,000 steps    655s] heuristic_sto=+0.196 heuristic_det=+0.233 random_sto=+0.279 random_det=+0.298
+[3,250,000 steps    710s] heuristic_sto=+0.191 heuristic_det=+0.219 random_sto=+0.283 random_det=+0.279
+[3,500,000 steps    764s] heuristic_sto=+0.168 heuristic_det=+0.201 random_sto=+0.244 random_det=+0.283
+[3,750,000 steps    820s] heuristic_sto=+0.208 heuristic_det=+0.228 random_sto=+0.311 random_det=+0.287
+[4,000,000 steps    878s] heuristic_sto=+0.211 heuristic_det=+0.223 random_sto=+0.272 random_det=+0.283
+[4,001,792 steps    882s] heuristic_sto=+0.188 heuristic_det=+0.235 random_sto=+0.276 random_det=+0.293
+FINAL vs heuristic (sto): +0.213 ± 0.009   +0.2126 ± 0.0093  (W/D/L 6063/0/3937 of 10000)
+FINAL vs heuristic (det): +0.228 ± 0.009   +0.2276 ± 0.0093  (W/D/L 6138/0/3862 of 10000)
+FINAL vs random    (sto): +0.289 ± 0.009   +0.2888 ± 0.0087  (W/D/L 6444/0/3556 of 10000)
+FINAL vs random    (det): +0.298 ± 0.009   +0.2978 ± 0.0088  (W/D/L 6489/0/3511 of 10000)

@@ -1,0 +1,22 @@
+[        0 steps      0s] heuristic_sto=-0.465 heuristic_det=-0.420 random_sto=+0.012 random_det=-0.015 EV=nan
+[  250,000 steps     62s] heuristic_sto=+0.015 heuristic_det=+0.017 random_sto=+0.228 random_det=+0.256 EV=0.056
+[  500,000 steps    123s] heuristic_sto=+0.068 heuristic_det=+0.089 random_sto=+0.256 random_det=+0.284 EV=0.086
+[  750,000 steps    183s] heuristic_sto=+0.101 heuristic_det=+0.107 random_sto=+0.224 random_det=+0.265 EV=0.103
+[1,000,000 steps    244s] heuristic_sto=+0.115 heuristic_det=+0.150 random_sto=+0.254 random_det=+0.261 EV=0.110
+[1,250,000 steps    306s] heuristic_sto=+0.130 heuristic_det=+0.161 random_sto=+0.252 random_det=+0.254 EV=0.113
+[1,500,000 steps    379s] heuristic_sto=+0.139 heuristic_det=+0.149 random_sto=+0.243 random_det=+0.251 EV=0.118
+[1,750,000 steps    442s] heuristic_sto=+0.172 heuristic_det=+0.188 random_sto=+0.270 random_det=+0.257 EV=0.119
+[2,000,000 steps    504s] heuristic_sto=+0.172 heuristic_det=+0.181 random_sto=+0.270 random_det=+0.276 EV=0.113
+[2,250,000 steps    560s] heuristic_sto=+0.163 heuristic_det=+0.176 random_sto=+0.268 random_det=+0.253 EV=0.116
+[2,500,000 steps    615s] heuristic_sto=+0.196 heuristic_det=+0.202 random_sto=+0.225 random_det=+0.207 EV=0.117
+[2,750,000 steps    668s] heuristic_sto=+0.172 heuristic_det=+0.222 random_sto=+0.257 random_det=+0.246 EV=0.118
+[3,000,000 steps    719s] heuristic_sto=+0.185 heuristic_det=+0.207 random_sto=+0.279 random_det=+0.264 EV=0.115
+[3,250,000 steps    767s] heuristic_sto=+0.198 heuristic_det=+0.210 random_sto=+0.253 random_det=+0.274 EV=0.119
+[3,500,000 steps    816s] heuristic_sto=+0.152 heuristic_det=+0.172 random_sto=+0.274 random_det=+0.269 EV=0.125
+[3,750,000 steps    864s] heuristic_sto=+0.214 heuristic_det=+0.227 random_sto=+0.268 random_det=+0.268 EV=0.122
+[4,000,000 steps    914s] heuristic_sto=+0.197 heuristic_det=+0.209 random_sto=+0.262 random_det=+0.270 EV=0.120
+[4,001,792 steps    917s] heuristic_sto=+0.199 heuristic_det=+0.208 random_sto=+0.247 random_det=+0.270 EV=nan
+FINAL vs heuristic (sto): +0.184 ± 0.009   +0.1836 ± 0.0094  (W/D/L 5918/0/4082 of 10000)
+FINAL vs heuristic (det): +0.210 ± 0.009   +0.2104 ± 0.0093  (W/D/L 6052/0/3948 of 10000)
+FINAL vs random    (sto): +0.286 ± 0.009   +0.2862 ± 0.0087  (W/D/L 6431/0/3569 of 10000)
+FINAL vs random    (det): +0.283 ± 0.009   +0.2834 ± 0.0086  (W/D/L 6417/0/3583 of 10000)

@@ -1,0 +1,58 @@
+{
+  "run": "ent0",
+  "steps": 4000000,
+  "train_seconds": 682.6,
+  "steps_per_s": 5860,
+  "model": "models/br/ent0.zip",
+  "final": {
+    "heuristic_sto": {
+      "mean": 0.1372,
+      "se": 0.00942406465379561,
+      "w": 5686,
+      "d": 0,
+      "l": 4314,
+      "n": 10000
+    },
+    "heuristic_det": {
+      "mean": 0.1626,
+      "se": 0.009404782718787153,
+      "w": 5813,
+      "d": 0,
+      "l": 4187,
+      "n": 10000
+    },
+    "random_sto": {
+      "mean": 0.3004,
+      "se": 0.008600393092892351,
+      "w": 6502,
+      "d": 0,
+      "l": 3498,
+      "n": 10000
+    },
+    "random_det": {
+      "mean": 0.3086,
+      "se": 0.00859581209642925,
+      "w": 6543,
+      "d": 0,
+      "l": 3457,
+      "n": 10000
+    }
+  },
+  "ppo": {
+    "lr": 0.0003,
+    "n_steps": 256,
+    "batch_size": 256,
+    "n_epochs": 10,
+    "gamma": 1.0,
+    "gae_lambda": 0.95,
+    "clip_range": 0.2,
+    "ent_coef": 0.0,
+    "vf_coef": 0.5,
+    "max_grad_norm": 0.5,
+    "net_arch": "256,256",
+    "activation": "tanh",
+    "n_envs": 16,
+    "lr_schedule": "constant"
+  },
+  "seed": 0
+}
