@@ -5,6 +5,7 @@
 
 Outputs (in 2_draw_cambio/results/):
   convergence.csv      iteration, game value, exploitability
+  convergence.png      plot of convergence.csv (exploitability and game value)
   strategy.json.gz     {infoset key: {action: probability}} for every infoset
   policy.npz           strategy + per-action win/draw/loss table (used by play.py)
   summary.md           readable summary of the equilibrium
@@ -290,6 +291,47 @@ def save_policy(path: str, t, sigma: np.ndarray, hints: np.ndarray) -> None:
                         actions=acts, sigma=sigma, hints=hints)
 
 
+def plot_convergence(csv_path: str, png_path: str) -> None:
+    """Plot exploitability (log-log, with a 1/T reference) and game value per iteration."""
+    import matplotlib
+    matplotlib.use("Agg")
+    import matplotlib.pyplot as plt
+
+    with open(csv_path) as f:
+        rows = list(csv.DictReader(f))
+    it = np.array([float(r["iteration"]) for r in rows])
+    ex = np.array([float(r["exploitability"]) for r in rows])
+    v = np.array([float(r["value"]) for r in rows])
+    ok = ex > 0
+    slope = np.polyfit(np.log(it[ok]), np.log(ex[ok]), 1)[0] if ok.sum() >= 2 else float("nan")
+
+    fig, (a, b) = plt.subplots(1, 2, figsize=(11, 4.2))
+    a.loglog(it[ok], ex[ok], "o-", color="#2a6fdb", label="exploitability")
+    # Reference slopes anchored at the first point. The O(1/sqrt T) line is the rate CFR
+    # and CFR+ are guaranteed to reach (the true bound's constant is far larger);
+    # O(1/T) is what CFR+ typically achieves in practice.
+    x0, y0 = it[ok][0], ex[ok][0]
+    a.loglog(it, y0 * np.sqrt(x0 / it), "-.", color="#c0392b", lw=1.2,
+             label="guaranteed rate O(1/√T)")
+    a.loglog(it, y0 * x0 / it, "--", color="gray", lw=1, label="O(1/T) reference")
+    a.set_title(f"Exploitability (fitted slope {slope:.2f})")
+    a.set_xlabel("CFR+ iteration")
+    a.set_ylabel("exploitability (games)")
+    a.grid(True, which="both", alpha=.3)
+    a.legend()
+    b.plot(it, v, "o-", color="#d9822b")
+    b.axhline(v[-1], ls=":", color="gray")
+    b.set_title("Game value (first player)")
+    b.set_xlabel("CFR+ iteration")
+    b.set_ylabel("expected value")
+    b.grid(alpha=.3)
+    b.ticklabel_format(axis="y", style="sci", scilimits=(0, 0))
+    fig.suptitle("CFR+ convergence — 2-draw Cambio")
+    fig.tight_layout()
+    fig.savefig(png_path, dpi=130)
+    plt.close(fig)
+
+
 def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--iters", type=int, default=3000)
@@ -327,6 +369,10 @@ def main() -> None:
                  for I, (key, acts) in enumerate(zip(t.i_keys, t.i_actions))}
         with gzip.open(os.path.join(args.out, "strategy.json.gz"), "wt") as f:
             json.dump(strat, f)
+
+    conv_csv = os.path.join(args.out, "convergence.csv")
+    if os.path.exists(conv_csv):
+        plot_convergence(conv_csv, os.path.join(args.out, "convergence.png"))
 
     ex = s.exploitability(sigma)
     print(f"value {ex['value']:+.6f}  exploitability {ex['exploitability']:.3e}")

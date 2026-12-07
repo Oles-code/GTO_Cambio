@@ -69,7 +69,8 @@ information: every peek and swap is visible.
   3.9M terminals and 66,348 infosets (279k infoset-actions). Building takes about 25 s.
 - `cfr.py`: vectorised CFR+ (alternating updates, linear averaging) and an exact
   best response. Each iteration takes about 0.2 s.
-- `solve.py`: runs the solver and writes `results/`. Outputs: `convergence.csv`,
+- `solve.py`: runs the solver and writes `results/`. Outputs: `convergence.csv`
+  and its plot `convergence.png`,
   `strategy.json.gz` (every infoset key → action probabilities), `policy.npz`
   (strategy plus a win/draw/loss table for every infoset-action, used by `play.py`)
   and `summary.md`. `--load` rebuilds everything except the solve from
